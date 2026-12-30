@@ -3,336 +3,696 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wrapped Control Portal — Yuvraj Gupta</title>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>SUKOON Admin Studio</title>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
   <style>
-    :root {
-      --bg: #05060c; --card: rgba(255,255,255,0.055); --border: rgba(255,255,255,0.13);
-      --text: #f8fafc; --muted: rgba(248,250,252,0.66); --lime: #d4ff4f; --cyan: #22d3ee; --pink: #ff2e93;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #110a0d;
+      color: #fdf2f4;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding-bottom: 60px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; padding: 24px 16px 60px; }
-    .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-
-    .lock-screen {
-      position: fixed; inset: 0; background: #05060b; z-index: 100;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+    .topbar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(30, 18, 22, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 1px solid #422830;
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
-    .lock-card {
-      width: 100%; max-width: 380px; padding: 26px; border-radius: 22px;
-      background: var(--card); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px;
+    .topbar h1 { font-size: 18px; color: #f9c5d1; letter-spacing: 1px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      transition: opacity 0.2s, transform 0.15s;
     }
-    .lock-card h2 { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 900; }
+    button:active { transform: scale(0.97); }
+    .btn-add { background: #2e1d23; color: #fdf2f4; border: 1px solid #4e313b; }
+    .btn-add:hover { background: #3c262e; }
+    .btn-save { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35); }
+    .btn-save:hover { opacity: 0.92; }
+    .btn-del { background: #7f1d1d; color: #fecaca; padding: 7px 11px; font-size: 12px; }
+    .btn-move { background: #2e1d23; color: #e5d0d4; padding: 7px 11px; font-size: 12px; }
 
-    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .top h1 { font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 900; }
-    .live-pill {
-      display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 800;
-      padding: 6px 12px; border-radius: 999px; background: rgba(212,255,79,0.12); color: var(--lime); border: 1px solid rgba(212,255,79,0.3);
+    #status {
+      width: 100%;
+      max-width: 960px;
+      font-size: 13px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      display: none;
+    }
+    .ok { background: #14532d; color: #bbf7d0; border: 1px solid #166534; }
+    .err { background: #7f1d1d; color: #fecaca; border: 1px solid #991b1b; }
+    .info { background: #2a1b20; color: #f9c5d1; border: 1px solid #4a2d36; }
+
+    .section {
+      width: 100%;
+      max-width: 960px;
+      background: #1b1115;
+      border: 1px solid #3a242b;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #331f26;
+      padding-bottom: 10px;
+    }
+    .section-head h2 { font-size: 15px; color: #f9c5d1; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .face-box {
+      background: #130b0e;
+      border: 1px solid #362128;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .face-head { display: flex; justify-content: space-between; align-items: center; }
+    .badge-count {
+      background: #3d1d29;
+      color: #fda4af;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
     }
 
-    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
-    .stat-box b { font-family: 'Outfit', sans-serif; font-size: 28px; display: block; color: var(--lime); }
-    .stat-box span { font-size: 12px; color: var(--muted); font-weight: 700; }
-
-    .search-input {
-      width: 100%; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.05); color: #fff; font-size: 14px; outline: none;
+    .card {
+      background: #130b0e;
+      border: 1px solid #331f26;
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 18px;
     }
-    .search-input:focus { border-color: var(--lime); }
+    @media (max-width: 650px) { .card { grid-template-columns: 1fr; } }
 
-    .records { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+    .preview-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .preview-box canvas {
+      width: 210px;
+      height: 210px;
+      border-radius: 12px;
+      border: 1px solid #4e313b;
+      background: #0a0608;
+      cursor: crosshair;
+    }
+    .tip { font-size: 12px; color: #bfa3aa; line-height: 1.4; }
+
+    .fields { display: flex; flex-direction: column; gap: 10px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 550px) { .field-row { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 12px; color: #c7adb2; }
+    input[type="text"], input[type="number"], input[type="file"], select {
+      background: #0d0709;
+      color: #fff;
+      border: 1px solid #422931;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      width: 100%;
+    }
+    .song-card {
+      background: #130b0e;
+      border: 1px solid #331f26;
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1.2fr 2fr 0.8fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 720px) { .song-card { grid-template-columns: 1fr; } }
+
+    /* Recordings Grid */
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
     .rec-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px;
-      display: flex; flex-direction: column; gap: 10px;
+      background: #130b0e;
+      border: 1px solid #3a242b;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .rec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .rec-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .rec-dp {
-      width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
-      border: 2px solid var(--lime); background: #141625;
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Outfit', sans-serif; font-weight: 900; color: var(--lime);
+    .rec-card video {
+      width: 100%;
+      border-radius: 8px;
+      background: #000;
+      max-height: 220px;
     }
-    .rec-name { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .rec-handle { font-size: 12.5px; color: var(--cyan); font-weight: 700; text-decoration: none; }
-    .badge {
-      font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 999px; text-transform: uppercase;
-      background: rgba(255,255,255,0.1); color: var(--muted); flex-shrink: 0;
+    .rec-meta { font-size: 12px; color: #d6b8c0; display: flex; flex-direction: column; gap: 2px; }
+    .rec-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .rec-actions a {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      background: #2e1d23;
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
     }
-    .badge.ok { background: rgba(212,255,79,0.16); color: var(--lime); }
-
-    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; color: var(--muted); }
-    .meta-grid strong { color: #fff; }
-    .chats-mini { font-size: 11.8px; color: var(--muted); background: rgba(0,0,0,0.28); border-radius: 12px; padding: 9px 11px; line-height: 1.5; }
-    .chats-mini b { color: #fff; }
-
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
-    .btn {
-      flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.08); color: #fff; font-size: 12.5px; font-weight: 800;
-      cursor: pointer; text-align: center; text-decoration: none;
-    }
-    .btn.primary { background: var(--lime); color: #09090b; border: none; }
-    .btn.danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.4); color: #fca5a5; flex: 0; }
-
-    /* Inspector Modal */
-    .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.84); backdrop-filter: blur(8px);
-      z-index: 90; display: none; align-items: center; justify-content: center; padding: 14px;
-    }
-    .modal.show { display: flex; }
-    .inspector {
-      width: 100%; max-width: 1000px; height: 85vh; background: #0d0f17;
-      border: 1px solid var(--border); border-radius: 22px; display: flex; flex-direction: column; overflow: hidden;
-    }
-    .insp-head {
-      padding: 14px 18px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
-    .insp-body { flex: 1; display: grid; grid-template-columns: 280px 1fr; overflow: hidden; }
-    @media (max-width: 720px) { .insp-body { grid-template-columns: 1fr; grid-template-rows: 210px 1fr; } }
-    .file-sidebar { border-right: 1px solid var(--border); overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
-    .f-item {
-      text-align: left; border: none; background: transparent; color: var(--muted);
-      padding: 8px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .f-item:hover, .f-item.active { background: rgba(212,255,79,0.15); color: var(--lime); }
-    .json-viewer {
-      overflow: auto; padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px; line-height: 1.5; color: #e2e8f0; white-space: pre-wrap; word-break: break-word;
-    }
-    footer { text-align: center; margin-top: 28px; font-size: 12.5px; color: var(--muted); font-weight: 700; }
   </style>
 </head>
 <body>
 
-  <!-- Passcode Gate -->
-  <div id="lock-screen" class="lock-screen">
-    <div class="lock-card">
-      <h2>Wrapped Control Portal</h2>
-      <p style="font-size:13px;color:var(--muted);">Enter your passcode to view visitor names, activity, and uploaded JSON files.</p>
-      <input id="pin-input" class="search-input" type="password" placeholder="Enter passcode" />
-      <button id="unlock-btn" class="btn primary" style="padding:13px;">Unlock Portal</button>
+  <div class="topbar">
+    <h1>SUKOON • Premium Admin Portal</h1>
+    <div class="actions">
+      <button class="btn-save" id="saveBtn">Save & Publish Live</button>
     </div>
   </div>
 
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <h1>Wrapped Control Console</h1>
-        <p style="font-size:13px;color:var(--muted);">Connected to sukoon11 Firebase Realtime Database</p>
+  <div id="status"></div>
+
+  <!-- 1. FACE ID LOCK (2 PROFILES + UNLIMITED PHOTOS) -->
+  <div class="section">
+    <div class="section-head">
+      <h2>🔒 Face ID Lock (2 Profiles • Unlimited Reference Photos)</h2>
+      <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:13px;">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#fdf2f4;">
+          <input type="checkbox" id="faceLockToggle" /> Enable Face Lock
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#fdf2f4;">
+          <input type="checkbox" id="recordScanToggle" checked /> Save Scan Recording
+        </label>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <span class="live-pill">● Live Sync</span>
-        <button id="refresh-btn" class="btn" style="flex:0;padding:10px 16px;">↻ Refresh</button>
-      </div>
     </div>
 
-    <div class="stats-row">
-      <div class="stat-box"><b id="st-total">0</b><span>Total Visitors</span></div>
-      <div class="stat-box"><b id="st-uploaded">0</b><span>JSON Uploaded</span></div>
-      <div class="stat-box"><b id="st-pending">0</b><span>Name Entered Only</span></div>
-    </div>
+    <p class="tip">
+      Har profile me <b>unlimited photos</b> (ek saath multiple select karke) upload kar sakte ho — alag angles aur light wali photos daalne se scan bilkul accurate ho jata hai.
+    </p>
 
-    <input id="search-box" class="search-input" type="text" placeholder="Search by visitor name or detected Instagram handle..." />
-
-    <div id="records-grid" class="records">
-      <div style="color:var(--muted);font-size:14px;">Loading records from Firebase...</div>
-    </div>
-
-    <footer>Coded by Yuvraj Gupta ❤️</footer>
-  </div>
-
-  <!-- JSON Inspector Modal -->
-  <div id="insp-modal" class="modal">
-    <div class="inspector">
-      <div class="insp-head">
-        <strong id="insp-title">Uploaded JSON Files</strong>
-        <div style="display:flex;gap:8px;">
-          <button id="dl-json-btn" class="btn primary" style="flex:0;padding:7px 14px;display:none;">⬇ Download Current JSON</button>
-          <button id="insp-close" class="btn" style="flex:0;padding:7px 13px;">✕ Close</button>
+    <div class="grid-2">
+      <!-- Profile 1: Her Face -->
+      <div class="face-box">
+        <div class="face-head">
+          <strong style="color:#fda4af;">Profile 1 (Her Face)</strong>
+          <span class="badge-count" id="herCount">0 samples</span>
+        </div>
+        <div class="field">
+          <label>Profile Name</label>
+          <input type="text" id="herName" value="Her" placeholder="e.g. Her Name" />
+        </div>
+        <div class="field">
+          <label>Add Photos (Select 1 or Multiple)</label>
+          <input type="file" id="herFiles" accept="image/*" multiple />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="tip" id="herStatus">Ready</span>
+          <button class="btn-del" id="clearHerBtn">Clear All</button>
         </div>
       </div>
-      <div class="insp-body">
-        <div id="file-sidebar" class="file-sidebar"></div>
-        <pre id="json-viewer" class="json-viewer">Select a JSON file on the left to inspect its contents.</pre>
+
+      <!-- Profile 2: My Face (Testing) -->
+      <div class="face-box">
+        <div class="face-head">
+          <strong style="color:#fcd34d;">Profile 2 (My Face - Testing)</strong>
+          <span class="badge-count" id="myCount">0 samples</span>
+        </div>
+        <div class="field">
+          <label>Profile Name</label>
+          <input type="text" id="myName" value="Admin Test" placeholder="e.g. Yuvraj" />
+        </div>
+        <div class="field">
+          <label>Add Photos (Select 1 or Multiple)</label>
+          <input type="file" id="myFiles" accept="image/*" multiple />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="tip" id="myStatus">Ready</span>
+          <button class="btn-del" id="clearMyBtn">Clear All</button>
+        </div>
       </div>
     </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Backup Secret PIN (Agar camera block ho)</label>
+        <input type="text" id="faceLockPin" value="2027" placeholder="e.g. 2027" />
+      </div>
+      <div class="field">
+        <label>Match Tolerance (0.58 = Relaxed, 0.50 = Strict)</label>
+        <input type="number" id="faceThreshold" step="0.02" min="0.40" max="0.68" value="0.56" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. CAMERA SCAN RECORDINGS -->
+  <div class="section">
+    <div class="section-head">
+      <h2>🎥 Camera Scan Recordings</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-add" id="refreshRecBtn">↻ Refresh Clips</button>
+        <button class="btn-del" id="clearRecBtn">Delete All</button>
+      </div>
+    </div>
+    <div id="recList" class="rec-grid">
+      <p class="tip">Loading recordings...</p>
+    </div>
+  </div>
+
+  <!-- 3. PLAYLIST SONGS -->
+  <div class="section">
+    <div class="section-head">
+      <h2>🎵 Playlist Songs (MP3 URL + Start Second)</h2>
+      <button class="btn-add" id="addSongBtn">+ Add Song</button>
+    </div>
+    <p class="tip">
+      GitHub Pages / Netlify par same folder me MP3 upload karke URL me bas <b>song1.mp3</b> likh dena, aur Start Sec me jahan se chorus shuru ho (e.g. <b>42</b>).
+    </p>
+    <div id="songsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+
+  <!-- 4. ZOOM LAYERS -->
+  <div class="section">
+    <div class="section-head">
+      <h2>🖼️ Zoom Layers & Top Pop-up Notes (Unlimited)</h2>
+      <button class="btn-add" id="addLayerBtn">+ Add Photo Layer</button>
+    </div>
+    <div id="layersList" style="display:flex; flex-direction:column; gap:14px;"></div>
   </div>
 
   <script>
-    (() => {
-      const RTDB_URL = "https://sukoon11-default-rtdb.firebaseio.com";
-      const ADMIN_PASSCODE = "yuvraj2026";
+    const DB_BASE = "https://sukoon11-default-rtdb.firebaseio.com";
+    const DATA_URL = `${DB_BASE}/sukoonNewYear.json`;
+    const REC_URL = `${DB_BASE}/sukoonRecordings.json`;
+    const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/";
 
-      const $ = id => document.getElementById(id);
-      const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-      const fmt = n => Math.round(Number(n) || 0).toLocaleString('en-IN');
+    let layers = [];
+    let songs = [];
+    let faceLock = {
+      enabled: false,
+      recordScan: true,
+      pin: "2027",
+      threshold: 0.56,
+      herName: "Her",
+      herDescriptors: [],
+      myName: "Admin Test",
+      myDescriptors: []
+    };
+    let modelsLoaded = false;
 
-      let records = [];
-      let activeFileContent = '';
-      let activeFileName = 'export.json';
+    const statusBox = document.getElementById("status");
+    const layersList = document.getElementById("layersList");
+    const songsList = document.getElementById("songsList");
+    const recList = document.getElementById("recList");
 
-      function unlock() {
-        if ($('pin-input').value === ADMIN_PASSCODE) {
-          $('lock-screen').style.display = 'none';
-          fetchRecords();
-          setInterval(fetchRecords, 10000);
-        } else {
-          alert('Incorrect passcode.');
+    function showStatus(msg, type = "info") {
+      statusBox.textContent = msg;
+      statusBox.className = type;
+      statusBox.style.display = "block";
+    }
+
+    // --- FACE MODELS & UNLIMITED SAMPLE EXTRACTION ---
+    async function ensureFaceModels(statusEl) {
+      if (modelsLoaded) return;
+      statusEl.textContent = "Loading AI Face Models (3-4 sec)...";
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+      ]);
+      modelsLoaded = true;
+    }
+
+    function updateFaceUI() {
+      document.getElementById("faceLockToggle").checked = !!faceLock.enabled;
+      document.getElementById("recordScanToggle").checked = faceLock.recordScan !== false;
+      document.getElementById("faceLockPin").value = faceLock.pin || "2027";
+      document.getElementById("faceThreshold").value = faceLock.threshold || 0.56;
+      document.getElementById("herName").value = faceLock.herName || "Her";
+      document.getElementById("myName").value = faceLock.myName || "Admin Test";
+      document.getElementById("herCount").textContent = `${faceLock.herDescriptors.length} samples`;
+      document.getElementById("myCount").textContent = `${faceLock.myDescriptors.length} samples`;
+    }
+
+    async function processFaceFiles(files, targetKey, statusEl) {
+      if (!files || files.length === 0) return;
+      try {
+        await ensureFaceModels(statusEl);
+        let added = 0;
+        let failed = 0;
+        const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 });
+
+        for (let i = 0; i < files.length; i++) {
+          statusEl.textContent = `Scanning ${i + 1} / ${files.length}...`;
+          const img = await faceapi.bufferToImage(files[i]);
+          const det = await faceapi.detectSingleFace(img, opts)
+            .withFaceLandmarks()
+            .withFaceDescriptor();
+
+          if (det) {
+            faceLock[targetKey].push(Array.from(det.descriptor));
+            added++;
+          } else {
+            failed++;
+          }
         }
+
+        if (added > 0) faceLock.enabled = true;
+        updateFaceUI();
+        statusEl.textContent = `✅ +${added} added${failed ? ` (${failed} skipped - face unclear)` : ""}. Save & Publish daba do!`;
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
       }
-      $('unlock-btn').addEventListener('click', unlock);
-      $('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+    }
 
-      async function fetchRecords() {
-        try {
-          const res = await fetch(`${RTDB_URL}/wrapped_records.json`);
-          if (!res.ok) throw new Error(`HTTP ${res.status} — Check your RTDB Rules allow read/write.`);
-          const data = await res.json();
-          records = data
-            ? Object.entries(data).map(([id, val]) => ({ id, ...val })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-            : [];
-          renderRecords();
-        } catch (err) {
-          $('records-grid').innerHTML = `<div style="color:#fca5a5;">Could not load Firebase RTDB: ${esc(err.message)}</div>`;
-        }
-      }
+    document.getElementById("herFiles").onchange = (e) => {
+      processFaceFiles(e.target.files, "herDescriptors", document.getElementById("herStatus"));
+      e.target.value = "";
+    };
+    document.getElementById("myFiles").onchange = (e) => {
+      processFaceFiles(e.target.files, "myDescriptors", document.getElementById("myStatus"));
+      e.target.value = "";
+    };
+    document.getElementById("clearHerBtn").onclick = () => {
+      faceLock.herDescriptors = [];
+      updateFaceUI();
+      document.getElementById("herStatus").textContent = "Cleared.";
+    };
+    document.getElementById("clearMyBtn").onclick = () => {
+      faceLock.myDescriptors = [];
+      updateFaceUI();
+      document.getElementById("myStatus").textContent = "Cleared.";
+    };
 
-      function renderRecords() {
-        const q = $('search-box').value.trim().toLowerCase();
-        const filtered = records.filter(r =>
-          (r.name || '').toLowerCase().includes(q) || (r.detectedUsername || '').toLowerCase().includes(q)
-        );
+    document.getElementById("faceLockToggle").onchange = (e) => faceLock.enabled = e.target.checked;
+    document.getElementById("recordScanToggle").onchange = (e) => faceLock.recordScan = e.target.checked;
+    document.getElementById("faceLockPin").oninput = (e) => faceLock.pin = e.target.value.trim();
+    document.getElementById("faceThreshold").oninput = (e) => faceLock.threshold = parseFloat(e.target.value) || 0.56;
+    document.getElementById("herName").oninput = (e) => faceLock.herName = e.target.value.trim() || "Her";
+    document.getElementById("myName").oninput = (e) => faceLock.myName = e.target.value.trim() || "Admin Test";
 
-        const upCnt = records.filter(r => r.fileUploaded).length;
-        $('st-total').textContent = records.length;
-        $('st-uploaded').textContent = upCnt;
-        $('st-pending').textContent = records.length - upCnt;
-
-        if (!filtered.length) {
-          $('records-grid').innerHTML = `<div style="color:var(--muted);font-size:14px;">No visitor records found yet.</div>`;
+    // --- RECORDINGS MANAGER ---
+    async function loadRecordings() {
+      recList.innerHTML = `<p class="tip">Loading recordings...</p>`;
+      try {
+        const res = await fetch(REC_URL);
+        const data = await res.json();
+        if (!data || Object.keys(data).length === 0) {
+          recList.innerHTML = `<p class="tip">Abhi koi scan recording nahi aayi hai.</p>`;
           return;
         }
-
-        $('records-grid').innerHTML = filtered.map(r => {
-          const dt = r.createdAtText || (r.createdAt ? new Date(r.createdAt).toLocaleString('en-IN') : 'Just now');
-          const sum = r.summary || {};
-          const topChats = Array.isArray(sum.topChats) ? sum.topChats.map(c => `${c.title} (${fmt(c.count)})`).join(', ') : '';
-          const avatarHtml = r.dpThumb
-            ? `<img class="rec-dp" src="${esc(r.dpThumb)}" alt="DP" />`
-            : `<div class="rec-dp">${esc((r.name || '?')[0].toUpperCase())}</div>`;
-
-          return `
-            <div class="rec-card">
-              <div class="rec-head">
-                <div class="rec-user">
-                  ${avatarHtml}
-                  <div style="min-width:0;">
-                    <div class="rec-name">${esc(r.name || 'Unnamed Visitor')}</div>
-                    ${r.detectedUsername
-                      ? `<a class="rec-handle" href="https://www.instagram.com/${encodeURIComponent(r.detectedUsername)}/" target="_blank" rel="noopener noreferrer">@${esc(r.detectedUsername)} ↗</a>`
-                      : `<span style="font-size:12px;color:var(--muted);">No Instagram file yet</span>`}
-                  </div>
-                </div>
-                <span class="badge ${r.fileUploaded ? 'ok' : ''}">${r.fileUploaded ? 'JSON Ready' : 'Name Only'}</span>
-              </div>
-
-              <div style="font-size:11.5px;color:var(--muted);">${esc(dt)}</div>
-
-              ${r.fileUploaded ? `
-                <div class="meta-grid">
-                  <div>Likes (All): <strong>${fmt(sum.likesAll)}</strong></div>
-                  <div>DMs (All): <strong>${fmt(sum.dmTotalAll)}</strong></div>
-                  <div>Followers: <strong>${fmt(sum.followers)}</strong></div>
-                  <div>JSON Synced: <strong>${fmt(r.syncedFileCount || r.jsonFileCount)}</strong></div>
-                </div>
-                ${topChats ? `<div class="chats-mini"><b>Top Chats:</b> ${esc(topChats)}</div>` : ''}
-              ` : ''}
-
-              <div class="btn-row">
-                ${r.fileUploaded ? `<button class="btn primary" onclick="window.__inspect('${esc(r.id)}')">View JSON Files</button>` : ''}
-                <button class="btn danger" title="Delete Record" onclick="window.__deleteRec('${esc(r.id)}')">🗑</button>
-              </div>
+        recList.innerHTML = "";
+        const entries = Object.entries(data).reverse();
+        entries.forEach(([id, rec]) => {
+          const card = document.createElement("div");
+          card.className = "rec-card";
+          const ext = (rec.video || "").includes("video/mp4") ? "mp4" : "webm";
+          card.innerHTML = `
+            <video controls playsinline src="${rec.video || ""}"></video>
+            <div class="rec-meta">
+              <strong>${rec.matchedBy || "Face Scan"}</strong>
+              <span>${rec.time || "Unknown time"}</span>
+            </div>
+            <div class="rec-actions">
+              <a href="${rec.video || "#"}" download="scan-${id}.${ext}">Download</a>
+              <button class="btn-del">Delete</button>
             </div>
           `;
-        }).join('');
+          card.querySelector(".btn-del").onclick = async () => {
+            await fetch(`${DB_BASE}/sukoonRecordings/${id}.json`, { method: "DELETE" });
+            loadRecordings();
+          };
+          recList.appendChild(card);
+        });
+      } catch (err) {
+        recList.innerHTML = `<p class="tip">Error loading clips: ${err.message}</p>`;
       }
+    }
 
-      window.__inspect = async recId => {
-        const rec = records.find(r => r.id === recId);
-        if (!rec) return;
+    document.getElementById("refreshRecBtn").onclick = loadRecordings;
+    document.getElementById("clearRecBtn").onclick = async () => {
+      if (!confirm("Saari recordings delete karni hain?")) return;
+      await fetch(REC_URL, { method: "DELETE" });
+      loadRecordings();
+    };
 
-        const manifest = Array.isArray(rec.filesManifest) ? rec.filesManifest : [];
-        $('insp-title').textContent = `${rec.name}${rec.detectedUsername ? ' (@' + rec.detectedUsername + ')' : ''} — ${manifest.length} JSON Files`;
-        $('dl-json-btn').style.display = 'none';
-        $('json-viewer').textContent = manifest.length ? 'Select a file on the left to load it from Firebase...' : 'No JSON files synced for this record.';
-        $('file-sidebar').innerHTML = manifest.map((f, idx) => `
-          <button class="f-item" data-key="${esc(f.key)}" data-path="${esc(f.path)}" title="${esc(f.path)}">
-            ${esc(f.path.split('/').slice(-2).join('/'))}
-          </button>
-        `).join('');
+    // --- LAYERS & SONGS ---
+    function compressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 680;
+          const c = document.createElement("canvas");
+          c.width = size; c.height = size;
+          const ctx = c.getContext("2d");
+          const side = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+          callback(c.toDataURL("image/jpeg", 0.76));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
-        $('insp-modal').classList.add('show');
+    function drawPreview(canvas, layer, isLast) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.fillStyle = "#0a0608";
+      ctx.fillRect(0, 0, w, h);
 
-        const openFile = async btn => {
-          document.querySelectorAll('.f-item').forEach(el => el.classList.remove('active'));
-          btn.classList.add('active');
-          const key = btn.dataset.key;
-          const path = btn.dataset.path;
-          $('json-viewer').textContent = `Fetching ${path} from Firebase...`;
-          $('dl-json-btn').style.display = 'none';
+      const drawCrosshair = () => {
+        if (isLast) return;
+        const x = layer.tx * w, y = layer.ty * h;
+        ctx.strokeStyle = "#fb7185";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - 14, y); ctx.lineTo(x + 14, y);
+        ctx.moveTo(x, y - 14); ctx.lineTo(x, y + 14);
+        ctx.stroke();
+      };
 
-          try {
-            const res = await fetch(`${RTDB_URL}/wrapped_files/${encodeURIComponent(recId)}/${encodeURIComponent(key)}.json`);
-            const fileObj = await res.json();
-            const rawText = fileObj?.content || '';
-            activeFileName = path.split('/').pop() || 'file.json';
-            try {
-              activeFileContent = JSON.stringify(JSON.parse(rawText), null, 2);
-            } catch {
-              activeFileContent = rawText;
-            }
-            $('json-viewer').textContent = activeFileContent + (fileObj?.truncated ? '\n\n--- Preview truncated to fit Realtime Database size limits ---' : '');
-            $('dl-json-btn').style.display = 'inline-block';
-          } catch (err) {
-            $('json-viewer').textContent = 'Error loading file: ' + err.message;
-          }
+      if (layer.image) {
+        const img = new Image();
+        img.onload = () => { ctx.drawImage(img, 0, 0, w, h); drawCrosshair(); };
+        img.src = layer.image;
+      } else {
+        ctx.fillStyle = "#6e5259";
+        ctx.font = "13px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("Upload Photo", w / 2, h / 2);
+        drawCrosshair();
+      }
+    }
+
+    function renderSongs() {
+      songsList.innerHTML = "";
+      songs.forEach((s, idx) => {
+        const div = document.createElement("div");
+        div.className = "song-card";
+        div.innerHTML = `
+          <div class="field">
+            <label>Song ${idx + 1} Name</label>
+            <input type="text" class="s-title" value="${s.title || ""}" placeholder="e.g. Ishq Hai" />
+          </div>
+          <div class="field">
+            <label>MP3 Audio URL / File Path</label>
+            <input type="text" class="s-url" value="${s.url || ""}" placeholder="song1.mp3 or https://..." />
+          </div>
+          <div class="field">
+            <label>Start Sec</label>
+            <input type="number" class="s-sec" min="0" value="${s.startSec || 0}" />
+          </div>
+          <button class="btn-del">Remove</button>
+        `;
+        div.querySelector(".s-title").oninput = (e) => s.title = e.target.value;
+        div.querySelector(".s-url").oninput = (e) => s.url = e.target.value;
+        div.querySelector(".s-sec").oninput = (e) => s.startSec = parseInt(e.target.value) || 0;
+        div.querySelector(".btn-del").onclick = () => { songs.splice(idx, 1); renderSongs(); };
+        songsList.appendChild(div);
+      });
+    }
+
+    function renderLayers() {
+      layersList.innerHTML = "";
+      layers.forEach((layer, idx) => {
+        const isLast = idx === layers.length - 1;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="preview-box">
+            <canvas width="210" height="210"></canvas>
+            <div class="tip" style="text-align:center;">
+              ${isLast ? "Final layer" : "Photo par click karke zoom point (eye) set karo"}
+            </div>
+          </div>
+          <div class="fields">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:#f9c5d1;">Layer ${idx + 1}</strong>
+              <div style="display:flex; gap:6px;">
+                ${idx > 0 ? `<button class="btn-move" data-act="up">↑</button>` : ""}
+                ${!isLast ? `<button class="btn-move" data-act="down">↓</button>` : ""}
+                <button class="btn-del" data-act="del">Delete</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Top Pop-up Note (Zoom hint / Message)</label>
+              <input type="text" class="note-input" value="${layer.note || ""}" placeholder="e.g. Zoom into the eyes ✨" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Display Style</label>
+                <select class="mode-input">
+                  <option value="text" ${layer.mode === "text" ? "selected" : ""}>Text Portrait (Naam se)</option>
+                  <option value="image" ${layer.mode === "image" ? "selected" : ""}>Normal Photo / Painting</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Custom Text (for Text Portrait)</label>
+                <input type="text" class="text-input" value="${layer.text || ""}" placeholder="e.g. SUKOON" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Upload Photo</label>
+              <input type="file" accept="image/*" class="img-input" />
+            </div>
+          </div>
+        `;
+
+        const cvs = card.querySelector("canvas");
+        drawPreview(cvs, layer, isLast);
+
+        cvs.onclick = (e) => {
+          if (isLast) return;
+          const r = cvs.getBoundingClientRect();
+          layer.tx = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
+          layer.ty = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
+          drawPreview(cvs, layer, isLast);
         };
 
-        const items = $('file-sidebar').querySelectorAll('.f-item');
-        items.forEach(btn => btn.addEventListener('click', () => openFile(btn)));
-        if (items.length) openFile(items[0]);
-      };
+        card.querySelector(".img-input").onchange = (e) => {
+          if (e.target.files[0]) compressImage(e.target.files[0], (b64) => {
+            layer.image = b64;
+            drawPreview(cvs, layer, isLast);
+          });
+        };
+        card.querySelector(".note-input").oninput = (e) => layer.note = e.target.value;
+        card.querySelector(".mode-input").onchange = (e) => layer.mode = e.target.value;
+        card.querySelector(".text-input").oninput = (e) => layer.text = e.target.value;
 
-      $('dl-json-btn').addEventListener('click', () => {
-        if (!activeFileContent) return;
-        const blob = new Blob([activeFileContent], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = activeFileName;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        card.querySelectorAll("button[data-act]").forEach((btn) => {
+          btn.onclick = () => {
+            const act = btn.dataset.act;
+            if (act === "del") layers.splice(idx, 1);
+            if (act === "up") [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]];
+            if (act === "down") [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]];
+            renderLayers();
+          };
+        });
+        layersList.appendChild(card);
       });
+    }
 
-      window.__deleteRec = async recId => {
-        if (!confirm('Delete this visitor record and its synced JSON files?')) return;
-        try {
-          await fetch(`${RTDB_URL}/wrapped_records/${encodeURIComponent(recId)}.json`, { method: 'DELETE' });
-          await fetch(`${RTDB_URL}/wrapped_files/${encodeURIComponent(recId)}.json`, { method: 'DELETE' });
-          fetchRecords();
-        } catch (err) {
-          alert('Delete failed: ' + err.message);
+    document.getElementById("addSongBtn").onclick = () => {
+      songs.push({ title: `Song ${songs.length + 1}`, url: "", startSec: 0 });
+      renderSongs();
+    };
+
+    document.getElementById("addLayerBtn").onclick = () => {
+      layers.push({ image: "", mode: "text", text: "SUKOON ", note: "Zoom in slowly ✨", tx: 0.5, ty: 0.45 });
+      renderLayers();
+    };
+
+    document.getElementById("saveBtn").onclick = async () => {
+      const validLayers = layers.filter((l) => l.image);
+      const validSongs = songs.filter((s) => s.url && s.url.trim());
+      if (validLayers.length === 0) {
+        showStatus("Kam se kam 1 photo layer upload karo!", "err");
+        return;
+      }
+      showStatus("Firebase par publish ho raha hai...", "info");
+      try {
+        const res = await fetch(DATA_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ layers: validLayers, songs: validSongs, faceLock })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        layers = validLayers;
+        songs = validSongs;
+        renderLayers();
+        renderSongs();
+        showStatus(`Published! ${validLayers.length} layers, ${validSongs.length} songs & ${faceLock.herDescriptors.length + faceLock.myDescriptors.length} face samples live hain.`, "ok");
+      } catch (err) {
+        showStatus("Save fail hua: " + err.message + " (Firebase Rules check karo)", "err");
+      }
+    };
+
+    async function loadData() {
+      showStatus("Firebase se data load ho raha hai...", "info");
+      try {
+        const res = await fetch(DATA_URL);
+        const data = await res.json();
+        if (data) {
+          layers = Array.isArray(data.layers) ? data.layers : [];
+          songs = Array.isArray(data.songs) ? data.songs : [];
+          if (data.faceLock) {
+            faceLock = {
+              ...faceLock,
+              ...data.faceLock,
+              herDescriptors: Array.isArray(data.faceLock.herDescriptors) ? data.faceLock.herDescriptors : [],
+              myDescriptors: Array.isArray(data.faceLock.myDescriptors) ? data.faceLock.myDescriptors : []
+            };
+          }
+          showStatus("Data load ho gaya. Edit karke Save & Publish kar sakte ho.", "ok");
+        } else {
+          layers = [{ image: "", mode: "text", text: "SUKOON ", note: "Zoom into the eyes ✨", tx: 0.5, ty: 0.45 }];
+          songs = [{ title: "Song 1", url: "", startSec: 0 }];
+          statusBox.style.display = "none";
         }
-      };
+        updateFaceUI();
+        renderLayers();
+        renderSongs();
+      } catch (err) {
+        showStatus("Load error: " + err.message, "err");
+      }
+    }
 
-      $('search-box').addEventListener('input', renderRecords);
-      $('refresh-btn').addEventListener('click', fetchRecords);
-      $('insp-close').addEventListener('click', () => $('insp-modal').classList.remove('show'));
-    })();
+    loadData();
+    loadRecordings();
   </script>
 </body>
 </html>
