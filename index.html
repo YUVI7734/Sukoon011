@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SUKOON ✨ Happy New Year</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #281219 0%, #0d0609 65%, #070305 100%);
+      color: #fdf2f4;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      touch-action: none;
+    }
+
+    /* Heart Rain Overlay */
+    #heartCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+      transition: opacity 1.2s ease;
+    }
+
+    /* 1. FACE LOCK SCREEN */
+    #faceLockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: radial-gradient(circle at center, #2a121a 0%, #090406 100%);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.9s ease;
+    }
+    .cam-ring {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      padding: 5px;
+      background: linear-gradient(135deg, #fb7185, #fde68a, #be123c);
+      box-shadow: 0 0 42px rgba(251, 113, 133, 0.35);
+      overflow: hidden;
+    }
+    .cam-ring video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      transform: scaleX(-1);
+      background: #000;
+    }
+    .scan-line {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #fde68a, #fb7185, transparent);
+      box-shadow: 0 0 12px #fb7185;
+      animation: sweep 2.2s ease-in-out infinite;
+    }
+    @keyframes sweep {
+      0%, 100% { top: 12%; opacity: 0.4; }
+      50% { top: 86%; opacity: 1; }
+    }
+    .scan-msg {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      color: #ffe4ea;
+      min-height: 32px;
+    }
+    .pin-box {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .pin-box input {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(251, 182, 198, 0.3);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 12px;
+      width: 130px;
+      text-align: center;
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* 2. OPENING INTRO SCREEN (SUKOON) */
+    #introScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, rgba(48, 20, 30, 0.86) 0%, rgba(10, 5, 7, 0.96) 100%);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    #introScreen.hide {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+    .ny-tag {
+      font-size: 12px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #f6c4cf;
+    }
+    .sukoon-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(56px, 15vw, 114px);
+      font-weight: 600;
+      letter-spacing: 12px;
+      margin: 10px 0 8px 12px;
+      background: linear-gradient(135deg, #fff7f8 0%, #f9c5d1 48%, #fcd34d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 30px rgba(244, 114, 142, 0.38));
+      animation: titleReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .intro-sub {
+      font-size: 14px;
+      color: #dab7bf;
+      max-width: 310px;
+      line-height: 1.6;
+    }
+    #enterBtn {
+      margin-top: 32px;
+      padding: 14px 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 182, 198, 0.45);
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.42), rgba(159, 18, 57, 0.65));
+      color: #fff5f7;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 30px rgba(225, 29, 72, 0.3);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    #enterBtn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 10px 36px rgba(225, 29, 72, 0.5); }
+    #enterBtn:disabled { opacity: 0.5; cursor: wait; }
+
+    @keyframes titleReveal {
+      from { opacity: 0; transform: translateY(20px) scale(0.94); letter-spacing: 22px; }
+      to { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 12px; }
+    }
+
+    /* 3. MAIN ZOOM STAGE */
+    #stage {
+      width: min(100vw, 100dvh);
+      height: min(100vw, 100dvh);
+      display: block;
+      border-radius: 16px;
+      box-shadow: 0 0 65px rgba(244, 114, 142, 0.14);
+    }
+
+    /* Top Floating Note Pop-up */
+    .note-popup {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(0);
+      max-width: min(92vw, 490px);
+      background: rgba(34, 17, 23, 0.8);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(249, 197, 209, 0.28);
+      padding: 12px 22px;
+      border-radius: 999px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      z-index: 15;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .note-popup.switching {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-10px);
+    }
+    .note-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-style: italic;
+      color: #ffe4ea;
+      letter-spacing: 0.4px;
+    }
+
+    /* Bottom Glass HUD */
+    .hud {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 500px);
+      background: rgba(30, 15, 20, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(249, 197, 209, 0.22);
+      padding: 14px 16px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 15;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+    }
+    .zoom-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: #fb7185; height: 5px; cursor: pointer; }
+    .music-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid rgba(249, 197, 209, 0.14);
+      padding-top: 10px;
+    }
+    .song-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #f6c4cf;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hud-btn {
+      background: rgba(251, 113, 133, 0.2);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #ffe4ea;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hud-btn:hover { background: rgba(251, 113, 133, 0.35); }
+    .hud-btn.primary {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Falling Hearts Rain -->
+  <canvas id="heartCanvas"></canvas>
+
+  <!-- 1. FACE LOCK SCREEN -->
+  <div id="faceLockScreen">
+    <div class="ny-tag">Private New Year Gift</div>
+    <div class="cam-ring">
+      <video id="camVideo" autoplay muted playsinline></video>
+      <div class="scan-line"></div>
+    </div>
+    <div class="scan-msg" id="scanMsg">Opening camera... ✨</div>
+    <div class="pin-box">
+      <input type="password" id="pinInput" placeholder="Secret PIN" />
+      <button class="hud-btn primary" id="pinUnlockBtn">Unlock</button>
+    </div>
+  </div>
+
+  <!-- 2. OPENING SUKOON INTRO -->
+  <div id="introScreen">
+    <div class="ny-tag">Happy New Year 2027</div>
+    <h1 class="sukoon-title">SUKOON</h1>
+    <p class="intro-sub">Every layer holds a little piece of my heart — zoom in closely.</p>
+    <button id="enterBtn" disabled>Loading magic...</button>
+  </div>
+
+  <!-- Top Pop-up Note -->
+  <div class="note-popup" id="notePopup" style="display:none;">
+    <div class="note-text" id="noteText"></div>
+  </div>
+
+  <!-- 3. ZOOM CANVAS -->
+  <canvas id="stage" width="1000" height="1000"></canvas>
+
+  <!-- Bottom HUD + Music Player -->
+  <div class="hud" id="hud" style="display:none;">
+    <div class="zoom-row">
+      <button class="hud-btn primary" id="playZoomBtn">Auto Zoom</button>
+      <input type="range" id="zoomSlider" min="0" max="1" step="0.002" value="0" />
+      <button class="hud-btn" id="resetBtn">Reset</button>
+    </div>
+    <div class="music-row" id="musicRow" style="display:none;">
+      <div class="song-info">
+        <span>🎵</span>
+        <span id="songTitle">Playing...</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="hud-btn" id="muteBtn">Pause</button>
+        <button class="hud-btn" id="nextSongBtn">Next Song ⏭</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgAudio" preload="auto"></audio>
+
+  <script>
+    const DB_BASE = "https://sukoon11-default-rtdb.firebaseio.com";
+    const DATA_URL = `${DB_BASE}/sukoonNewYear.json`;
+    const REC_URL = `${DB_BASE}/sukoonRecordings.json`;
+    const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/";
+
+    // --- 1. FALLING HEARTS RAIN ---
+    const hCanvas = document.getElementById("heartCanvas");
+    const hCtx = hCanvas.getContext("2d");
+    const heartSymbols = ["❤️", "🩷", "🤍", "❣️", "✨", "💖"];
+    let hearts = [];
+
+    function resizeHearts() {
+      hCanvas.width = window.innerWidth;
+      hCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeHearts);
+    resizeHearts();
+
+    for (let i = 0; i < 52; i++) {
+      hearts.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight - window.innerHeight,
+        size: 13 + Math.random() * 16,
+        speed: 1.1 + Math.random() * 2.2,
+        sway: Math.random() * Math.PI * 2,
+        symbol: heartSymbols[Math.floor(Math.random() * heartSymbols.length)],
+        opacity: 0.45 + Math.random() * 0.55
+      });
+    }
+
+    function animateHearts() {
+      hCtx.clearRect(0, 0, hCanvas.width, hCanvas.height);
+      hearts.forEach((h) => {
+        h.y += h.speed;
+        h.sway += 0.02;
+        const drawX = h.x + Math.sin(h.sway) * 14;
+        if (h.y > hCanvas.height + 30) {
+          h.y = -30;
+          h.x = Math.random() * hCanvas.width;
+        }
+        hCtx.globalAlpha = h.opacity;
+        hCtx.font = `${h.size}px serif`;
+        hCtx.fillText(h.symbol, drawX, h.y);
+      });
+      requestAnimationFrame(animateHearts);
+    }
+    animateHearts();
+
+    // --- 2. FACE LOCK + SCAN RECORDING ---
+    function getSupportedMimeType() {
+      const types = ["video/webm;codecs=vp8", "video/webm", "video/mp4"];
+      for (const t of types) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
+      }
+      return "";
+    }
+
+    async function startFaceLock(cfg) {
+      const lockScreen = document.getElementById("faceLockScreen");
+      const video = document.getElementById("camVideo");
+      const scanMsg = document.getElementById("scanMsg");
+      lockScreen.style.display = "flex";
+
+      let stream = null;
+      let recorder = null;
+      let chunks = [];
+      let scanTimer = null;
+      let maxRecTimer = null;
+      let unlocked = false;
+      let matchedLabel = "Scan Attempt";
+
+      function stopCameraAndUpload() {
+        clearTimeout(maxRecTimer);
+        if (recorder && recorder.state === "recording") {
+          recorder.stop();
+        } else if (stream) {
+          stream.getTracks().forEach((t) => t.stop());
+        }
+      }
+
+      function unlockSuccess(who) {
+        if (unlocked) return;
+        unlocked = true;
+        matchedLabel = who;
+        clearInterval(scanTimer);
+        scanMsg.textContent = "It's you ✨ Welcome...";
+
+        // 1.2 sec extra capture for the smile, then stop & upload recording
+        setTimeout(() => {
+          stopCameraAndUpload();
+          lockScreen.style.opacity = "0";
+          setTimeout(() => lockScreen.style.display = "none", 900);
+        }, 1200);
+      }
+
+      document.getElementById("pinUnlockBtn").onclick = () => {
+        const val = document.getElementById("pinInput").value.trim();
+        if (val === (cfg.pin || "2027")) unlockSuccess("Unlocked via PIN");
+        else scanMsg.textContent = "Wrong PIN, try Face Scan ✨";
+      };
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 360 } },
+          audio: false
+        });
+        video.srcObject = stream;
+
+        // Start recording scan clip if enabled
+        if (cfg.recordScan !== false && window.MediaRecorder) {
+          const mimeType = getSupportedMimeType();
+          const recOpts = mimeType
+            ? { mimeType, videoBitsPerSecond: 260000 }
+            : { videoBitsPerSecond: 260000 };
+
+          recorder = new MediaRecorder(stream, recOpts);
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          recorder.onstop = () => {
+            if (stream) stream.getTracks().forEach((t) => t.stop());
+            if (chunks.length === 0) return;
+            const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              fetch(REC_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  video: reader.result,
+                  matchedBy: matchedLabel,
+                  time: new Date().toLocaleString("en-IN")
+                })
+              }).catch(() => {});
+            };
+            reader.readAsDataURL(blob);
+          };
+          recorder.start();
+          // Max 10 sec clip cap so upload stays lightweight & fast
+          maxRecTimer = setTimeout(() => {
+            if (recorder && recorder.state === "recording") recorder.stop();
+          }, 10000);
+        }
+
+        scanMsg.textContent = "Preparing face scanner...";
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+        ]);
+
+        // Build multi-sample descriptors for both profiles
+        const labeled = [];
+        if (Array.isArray(cfg.herDescriptors) && cfg.herDescriptors.length > 0) {
+          labeled.push(new faceapi.LabeledFaceDescriptors(
+            cfg.herName || "Her",
+            cfg.herDescriptors.map((d) => new Float32Array(d))
+          ));
+        }
+        if (Array.isArray(cfg.myDescriptors) && cfg.myDescriptors.length > 0) {
+          labeled.push(new faceapi.LabeledFaceDescriptors(
+            cfg.myName || "Admin Test",
+            cfg.myDescriptors.map((d) => new Float32Array(d))
+          ));
+        }
+
+        const threshold = cfg.threshold || 0.56;
+        const matcher = new faceapi.FaceMatcher(labeled, threshold);
+        const detOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 });
+
+        scanMsg.textContent = "Look at the camera & smile ✨";
+
+        scanTimer = setInterval(async () => {
+          if (unlocked) return;
+          const det = await faceapi.detectSingleFace(video, detOpts)
+            .withFaceLandmarks()
+            .withFaceDescriptor();
+
+          if (det) {
+            const match = matcher.findBestMatch(det.descriptor);
+            if (match.label !== "unknown") {
+              unlockSuccess(`Matched: ${match.label} (${match.distance.toFixed(2)})`);
+            } else {
+              scanMsg.textContent = "Thoda light me aao aur seedha dekho ✨";
+            }
+          }
+        }, 450);
+      } catch (err) {
+        scanMsg.textContent = "Camera blocked hai — neeche Secret PIN daalo ✨";
+      }
+    }
+
+    // --- 3. AUDIO ENGINE ---
+    const bgAudio = document.getElementById("bgAudio");
+    const songTitleEl = document.getElementById("songTitle");
+    const muteBtn = document.getElementById("muteBtn");
+    const nextSongBtn = document.getElementById("nextSongBtn");
+    const musicRow = document.getElementById("musicRow");
+
+    let songs = [];
+    let currentSongIdx = 0;
+
+    function playSong(index) {
+      if (songs.length === 0) return;
+      currentSongIdx = index % songs.length;
+      const s = songs[currentSongIdx];
+      songTitleEl.textContent = s.title || `Song ${currentSongIdx + 1}`;
+      bgAudio.src = s.url;
+
+      bgAudio.onloadedmetadata = () => {
+        if (s.startSec && s.startSec > 0) bgAudio.currentTime = s.startSec;
+        bgAudio.play().catch(() => {});
+        muteBtn.textContent = "Pause";
+      };
+      bgAudio.load();
+    }
+
+    bgAudio.addEventListener("ended", () => playSong(currentSongIdx + 1));
+    muteBtn.onclick = () => {
+      if (bgAudio.paused) { bgAudio.play(); muteBtn.textContent = "Pause"; }
+      else { bgAudio.pause(); muteBtn.textContent = "Play"; }
+    };
+    nextSongBtn.onclick = () => playSong(currentSongIdx + 1);
+
+    // --- 4. DEEP ZOOM ENGINE + TOP NOTE POP-UP ---
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const MAX_ZOOM = 18;
+
+    const notePopup = document.getElementById("notePopup");
+    const noteText = document.getElementById("noteText");
+    const slider = document.getElementById("zoomSlider");
+    const playZoomBtn = document.getElementById("playZoomBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const enterBtn = document.getElementById("enterBtn");
+    const introScreen = document.getElementById("introScreen");
+    const hud = document.getElementById("hud");
+
+    let layers = [];
+    let currentDepth = 0;
+    let targetDepth = 0;
+    let autoPlay = false;
+    let activeNoteIndex = -1;
+
+    function updateTopNote(idx) {
+      if (idx === activeNoteIndex || !layers[idx]) return;
+      activeNoteIndex = idx;
+      const msg = layers[idx].note;
+      if (!msg || !msg.trim()) {
+        notePopup.style.display = "none";
+        return;
+      }
+      notePopup.style.display = "block";
+      notePopup.classList.add("switching");
+      setTimeout(() => {
+        noteText.textContent = msg;
+        notePopup.classList.remove("switching");
+      }, 220);
+    }
+
+    function loadImg(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function buildLayerCanvas(img, mode, customText) {
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const cCtx = c.getContext("2d");
+
+      if (mode === "image") {
+        cCtx.drawImage(img, 0, 0, W, H);
+        return c;
+      }
+
+      const text = (customText && customText.trim() ? customText.trim() : "SUKOON") + " ";
+      const step = 10;
+      const cols = Math.floor(W / step);
+      const rows = Math.floor(H / step);
+
+      const sample = document.createElement("canvas");
+      sample.width = cols; sample.height = rows;
+      const sCtx = sample.getContext("2d");
+      sCtx.drawImage(img, 0, 0, cols, rows);
+      const data = sCtx.getImageData(0, 0, cols, rows).data;
+
+      cCtx.fillStyle = "#0b0608";
+      cCtx.fillRect(0, 0, W, H);
+      cCtx.font = `bold ${step}px monospace`;
+      cCtx.textAlign = "center";
+      cCtx.textBaseline = "middle";
+
+      let charIdx = 0;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const i = (y * cols + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          if ((r + g + b) / 3 > 16) {
+            cCtx.fillStyle = `rgb(${r},${g},${b})`;
+            cCtx.fillText(text[charIdx % text.length], x * step + step / 2, y * step + step / 2);
+            charIdx++;
+          }
+        }
+      }
+      return c;
+    }
+
+    function renderLoop() {
+      if (layers.length > 0) {
+        const maxDepth = Math.max(0, layers.length - 1);
+
+        if (autoPlay && maxDepth > 0) {
+          targetDepth += 0.004;
+          if (targetDepth >= maxDepth) {
+            targetDepth = maxDepth;
+            autoPlay = false;
+            playZoomBtn.textContent = "Auto Zoom";
+          }
+          slider.value = targetDepth;
+        }
+
+        currentDepth += (targetDepth - currentDepth) * 0.12;
+        currentDepth = Math.max(0, Math.min(maxDepth, currentDepth));
+
+        const activeLayer = Math.min(layers.length - 1, Math.round(currentDepth));
+        if (introScreen.classList.contains("hide")) updateTopNote(activeLayer);
+
+        const idx = Math.min(Math.floor(currentDepth), Math.max(0, layers.length - 2));
+        const t = maxDepth === 0 ? 0 : currentDepth - idx;
+        const curr = layers[idx];
+        const next = layers[idx + 1];
+
+        ctx.fillStyle = "#0b0608";
+        ctx.fillRect(0, 0, W, H);
+
+        if (!next) {
+          ctx.drawImage(curr.canvas, 0, 0, W, H);
+        } else {
+          const scale = Math.pow(MAX_ZOOM, t);
+          const tx = curr.tx * W;
+          const ty = curr.ty * H;
+
+          const pan = (1 - 1 / scale) / (1 - 1 / MAX_ZOOM);
+          const camX = (W / 2) * (1 - pan) + tx * pan;
+          const camY = (H / 2) * (1 - pan) + ty * pan;
+
+          ctx.save();
+          ctx.translate(W / 2, H / 2);
+          ctx.scale(scale, scale);
+          ctx.translate(-camX, -camY);
+
+          ctx.drawImage(curr.canvas, 0, 0, W, H);
+
+          if (t > 0.22) {
+            const alpha = Math.min(1, (t - 0.22) / 0.45);
+            const nw = W / MAX_ZOOM;
+            const nh = H / MAX_ZOOM;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(next.canvas, tx - nw / 2, ty - nh / 2, nw, nh);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(renderLoop);
+    }
+
+    // Enter SUKOON
+    enterBtn.onclick = () => {
+      introScreen.classList.add("hide");
+      hCanvas.style.opacity = "0.22";
+      hud.style.display = "flex";
+      if (songs.length > 0) {
+        musicRow.style.display = "flex";
+        playSong(0);
+      }
+      updateTopNote(0);
+    };
+
+    slider.oninput = (e) => {
+      autoPlay = false;
+      playZoomBtn.textContent = "Auto Zoom";
+      targetDepth = parseFloat(e.target.value);
+    };
+
+    playZoomBtn.onclick = () => {
+      const maxDepth = Math.max(0, layers.length - 1);
+      if (maxDepth === 0) return;
+      if (targetDepth >= maxDepth - 0.01) targetDepth = 0;
+      autoPlay = !autoPlay;
+      playZoomBtn.textContent = autoPlay ? "Pause" : "Auto Zoom";
+    };
+
+    resetBtn.onclick = () => {
+      autoPlay = false;
+      playZoomBtn.textContent = "Auto Zoom";
+      targetDepth = 0;
+      slider.value = 0;
+    };
+
+    // Wheel zoom
+    window.addEventListener("wheel", (e) => {
+      if (!introScreen.classList.contains("hide")) return;
+      e.preventDefault();
+      autoPlay = false;
+      playZoomBtn.textContent = "Auto Zoom";
+      const maxDepth = Math.max(0, layers.length - 1);
+      targetDepth = Math.max(0, Math.min(maxDepth, targetDepth + e.deltaY * 0.0008));
+      slider.value = targetDepth;
+    }, { passive: false });
+
+    // Mobile Touch Drag + Pinch-to-Zoom
+    let lastY = null;
+    let lastPinchDist = null;
+
+    canvas.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        lastY = e.touches[0].clientY;
+        lastPinchDist = null;
+      } else if (e.touches.length === 2) {
+        lastPinchDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        lastY = null;
+      }
+    });
+
+    canvas.addEventListener("touchmove", (e) => {
+      const maxDepth = Math.max(0, layers.length - 1);
+      if (e.touches.length === 2 && lastPinchDist !== null) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const delta = (dist - lastPinchDist) * 0.005;
+        lastPinchDist = dist;
+        autoPlay = false;
+        playZoomBtn.textContent = "Auto Zoom";
+        targetDepth = Math.max(0, Math.min(maxDepth, targetDepth + delta));
+        slider.value = targetDepth;
+      } else if (e.touches.length === 1 && lastY !== null) {
+        const dy = lastY - e.touches[0].clientY;
+        lastY = e.touches[0].clientY;
+        autoPlay = false;
+        playZoomBtn.textContent = "Auto Zoom";
+        targetDepth = Math.max(0, Math.min(maxDepth, targetDepth + dy * 0.004));
+        slider.value = targetDepth;
+      }
+    });
+
+    // --- 5. INIT FROM FIREBASE ---
+    async function init() {
+      try {
+        const res = await fetch(DATA_URL);
+        const data = await res.json();
+        if (!data || !Array.isArray(data.layers) || data.layers.length === 0) {
+          enterBtn.textContent = "Waiting for Admin upload...";
+          return;
+        }
+        songs = Array.isArray(data.songs) ? data.songs : [];
+
+        // Check Face Lock
+        const fl = data.faceLock;
+        const hasSamples = fl && (
+          (Array.isArray(fl.herDescriptors) && fl.herDescriptors.length > 0) ||
+          (Array.isArray(fl.myDescriptors) && fl.myDescriptors.length > 0)
+        );
+        if (fl && fl.enabled && hasSamples) {
+          startFaceLock(fl);
+        }
+
+        for (const item of data.layers) {
+          const img = await loadImg(item.image);
+          layers.push({
+            canvas: buildLayerCanvas(img, item.mode, item.text),
+            note: item.note || "",
+            tx: item.tx ?? 0.5,
+            ty: item.ty ?? 0.45
+          });
+        }
+        slider.max = Math.max(0, layers.length - 1);
+        enterBtn.disabled = false;
+        enterBtn.textContent = "Tap to Open ✨";
+        renderLoop();
+      } catch (err) {
+        enterBtn.textContent = "Error loading data";
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
