@@ -10,11 +10,11 @@
     body {
       background: #110a0d;
       color: #fdf2f4;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
       padding-bottom: 60px;
     }
     .topbar {
@@ -25,18 +25,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      background: rgba(30, 18, 22, 0.92);
+      background: rgba(30, 18, 22, 0.94);
       backdrop-filter: blur(12px);
-      padding: 16px 20px;
+      padding: 14px 18px;
       border-radius: 16px;
       border: 1px solid #422830;
       position: sticky;
       top: 10px;
       z-index: 30;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
-    .topbar h1 { font-size: 18px; color: #f9c5d1; letter-spacing: 1px; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .topbar h1 { font-size: 17px; color: #f9c5d1; letter-spacing: 1px; }
     button {
       border: none;
       padding: 10px 16px;
@@ -44,13 +42,9 @@
       font-weight: 600;
       cursor: pointer;
       font-size: 13px;
-      transition: opacity 0.2s, transform 0.15s;
     }
-    button:active { transform: scale(0.97); }
     .btn-add { background: #2e1d23; color: #fdf2f4; border: 1px solid #4e313b; }
-    .btn-add:hover { background: #3c262e; }
-    .btn-save { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35); }
-    .btn-save:hover { opacity: 0.92; }
+    .btn-save { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; }
     .btn-del { background: #7f1d1d; color: #fecaca; padding: 7px 11px; font-size: 12px; }
     .btn-move { background: #2e1d23; color: #e5d0d4; padding: 7px 11px; font-size: 12px; }
 
@@ -61,6 +55,7 @@
       padding: 12px 16px;
       border-radius: 10px;
       display: none;
+      line-height: 1.4;
     }
     .ok { background: #14532d; color: #bbf7d0; border: 1px solid #166534; }
     .err { background: #7f1d1d; color: #fecaca; border: 1px solid #991b1b; }
@@ -72,7 +67,7 @@
       background: #1b1115;
       border: 1px solid #3a242b;
       border-radius: 16px;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -87,7 +82,6 @@
       padding-bottom: 10px;
     }
     .section-head h2 { font-size: 15px; color: #f9c5d1; }
-
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
 
@@ -109,29 +103,27 @@
       font-size: 12px;
       font-weight: 600;
     }
-
     .card {
       background: #130b0e;
       border: 1px solid #331f26;
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px;
       display: grid;
-      grid-template-columns: 210px 1fr;
-      gap: 18px;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
     }
     @media (max-width: 650px) { .card { grid-template-columns: 1fr; } }
 
     .preview-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .preview-box canvas {
-      width: 210px;
-      height: 210px;
+      width: 200px;
+      height: 200px;
       border-radius: 12px;
       border: 1px solid #4e313b;
       background: #0a0608;
       cursor: crosshair;
     }
     .tip { font-size: 12px; color: #bfa3aa; line-height: 1.4; }
-
     .fields { display: flex; flex-direction: column; gap: 10px; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 550px) { .field-row { grid-template-columns: 1fr; } }
@@ -150,7 +142,7 @@
       background: #130b0e;
       border: 1px solid #331f26;
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px;
       display: grid;
       grid-template-columns: 1.2fr 2fr 0.8fr auto;
       gap: 10px;
@@ -158,12 +150,7 @@
     }
     @media (max-width: 720px) { .song-card { grid-template-columns: 1fr; } }
 
-    /* Recordings Grid */
-    .rec-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 14px;
-    }
+    .rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
     .rec-card {
       background: #130b0e;
       border: 1px solid #3a242b;
@@ -173,58 +160,39 @@
       flex-direction: column;
       gap: 8px;
     }
-    .rec-card video {
-      width: 100%;
-      border-radius: 8px;
-      background: #000;
-      max-height: 220px;
-    }
+    .rec-card video { width: 100%; border-radius: 8px; background: #000; max-height: 220px; }
     .rec-meta { font-size: 12px; color: #d6b8c0; display: flex; flex-direction: column; gap: 2px; }
-    .rec-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .rec-actions { display: flex; gap: 8px; }
     .rec-actions a {
-      flex: 1;
-      text-align: center;
-      text-decoration: none;
-      background: #2e1d23;
-      color: #fff;
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
+      flex: 1; text-align: center; text-decoration: none;
+      background: #2e1d23; color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
     }
   </style>
 </head>
 <body>
 
   <div class="topbar">
-    <h1>SUKOON • Premium Admin Portal</h1>
-    <div class="actions">
-      <button class="btn-save" id="saveBtn">Save & Publish Live</button>
-    </div>
+    <h1>SUKOON • Admin Studio</h1>
+    <button class="btn-save" id="saveBtn">Save & Publish Live</button>
   </div>
 
   <div id="status"></div>
 
-  <!-- 1. FACE ID LOCK (2 PROFILES + UNLIMITED PHOTOS) -->
+  <!-- 1. FACE ID LOCK -->
   <div class="section">
     <div class="section-head">
-      <h2>🔒 Face ID Lock (2 Profiles • Unlimited Reference Photos)</h2>
-      <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:13px;">
-        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#fdf2f4;">
+      <h2>🔒 Face ID Lock (Solo + Collage Supported)</h2>
+      <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px;">
+        <label style="display:flex; align-items:center; gap:6px; color:#fdf2f4;">
           <input type="checkbox" id="faceLockToggle" /> Enable Face Lock
         </label>
-        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#fdf2f4;">
+        <label style="display:flex; align-items:center; gap:6px; color:#fdf2f4;">
           <input type="checkbox" id="recordScanToggle" checked /> Save Scan Recording
         </label>
       </div>
     </div>
 
-    <p class="tip">
-      Har profile me <b>unlimited photos</b> (ek saath multiple select karke) upload kar sakte ho — alag angles aur light wali photos daalne se scan bilkul accurate ho jata hai.
-    </p>
-
     <div class="grid-2">
-      <!-- Profile 1: Her Face -->
       <div class="face-box">
         <div class="face-head">
           <strong style="color:#fda4af;">Profile 1 (Her Face)</strong>
@@ -232,19 +200,18 @@
         </div>
         <div class="field">
           <label>Profile Name</label>
-          <input type="text" id="herName" value="Her" placeholder="e.g. Her Name" />
+          <input type="text" id="herName" value="Her" />
         </div>
         <div class="field">
-          <label>Add Photos (Select 1 or Multiple)</label>
+          <label>Upload Photos (1 ya multiple select karo)</label>
           <input type="file" id="herFiles" accept="image/*" multiple />
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <span class="tip" id="herStatus">Ready</span>
-          <button class="btn-del" id="clearHerBtn">Clear All</button>
+          <button class="btn-del" id="clearHerBtn">Clear</button>
         </div>
       </div>
 
-      <!-- Profile 2: My Face (Testing) -->
       <div class="face-box">
         <div class="face-head">
           <strong style="color:#fcd34d;">Profile 2 (My Face - Testing)</strong>
@@ -252,26 +219,26 @@
         </div>
         <div class="field">
           <label>Profile Name</label>
-          <input type="text" id="myName" value="Admin Test" placeholder="e.g. Yuvraj" />
+          <input type="text" id="myName" value="Admin Test" />
         </div>
         <div class="field">
-          <label>Add Photos (Select 1 or Multiple)</label>
+          <label>Upload Photos (1 ya multiple select karo)</label>
           <input type="file" id="myFiles" accept="image/*" multiple />
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <span class="tip" id="myStatus">Ready</span>
-          <button class="btn-del" id="clearMyBtn">Clear All</button>
+          <button class="btn-del" id="clearMyBtn">Clear</button>
         </div>
       </div>
     </div>
 
     <div class="field-row">
       <div class="field">
-        <label>Backup Secret PIN (Agar camera block ho)</label>
-        <input type="text" id="faceLockPin" value="2027" placeholder="e.g. 2027" />
+        <label>Backup Secret PIN</label>
+        <input type="text" id="faceLockPin" value="2027" />
       </div>
       <div class="field">
-        <label>Match Tolerance (0.58 = Relaxed, 0.50 = Strict)</label>
+        <label>Match Tolerance (0.58 = Easy, 0.50 = Strict)</label>
         <input type="number" id="faceThreshold" step="0.02" min="0.40" max="0.68" value="0.56" />
       </div>
     </div>
@@ -282,31 +249,26 @@
     <div class="section-head">
       <h2>🎥 Camera Scan Recordings</h2>
       <div style="display:flex; gap:8px;">
-        <button class="btn-add" id="refreshRecBtn">↻ Refresh Clips</button>
+        <button class="btn-add" id="refreshRecBtn">↻ Refresh</button>
         <button class="btn-del" id="clearRecBtn">Delete All</button>
       </div>
     </div>
-    <div id="recList" class="rec-grid">
-      <p class="tip">Loading recordings...</p>
-    </div>
+    <div id="recList" class="rec-grid"><p class="tip">Loading...</p></div>
   </div>
 
-  <!-- 3. PLAYLIST SONGS -->
+  <!-- 3. SONGS -->
   <div class="section">
     <div class="section-head">
-      <h2>🎵 Playlist Songs (MP3 URL + Start Second)</h2>
+      <h2>🎵 Playlist Songs</h2>
       <button class="btn-add" id="addSongBtn">+ Add Song</button>
     </div>
-    <p class="tip">
-      GitHub Pages / Netlify par same folder me MP3 upload karke URL me bas <b>song1.mp3</b> likh dena, aur Start Sec me jahan se chorus shuru ho (e.g. <b>42</b>).
-    </p>
     <div id="songsList" style="display:flex; flex-direction:column; gap:10px;"></div>
   </div>
 
   <!-- 4. ZOOM LAYERS -->
   <div class="section">
     <div class="section-head">
-      <h2>🖼️ Zoom Layers & Top Pop-up Notes (Unlimited)</h2>
+      <h2>🖼️ Zoom Layers & Top Notes</h2>
       <button class="btn-add" id="addLayerBtn">+ Add Photo Layer</button>
     </div>
     <div id="layersList" style="display:flex; flex-direction:column; gap:14px;"></div>
@@ -343,10 +305,44 @@
       statusBox.style.display = "block";
     }
 
-    // --- FACE MODELS & UNLIMITED SAMPLE EXTRACTION ---
+    // Fast, mobile-safe image loader using ObjectURL
+    function fileToCanvas(file, maxDim, squareCrop = false) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const c = document.createElement("canvas");
+          const ctx = c.getContext("2d");
+
+          if (squareCrop) {
+            c.width = maxDim;
+            c.height = maxDim;
+            const side = Math.min(img.width, img.height);
+            ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, maxDim, maxDim);
+          } else {
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+          }
+          resolve(c);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("Image read nahi ho paayi (JPG/PNG try karo)"));
+        };
+        img.src = url;
+      });
+    }
+
+    // --- FACE LOCK LOGIC ---
     async function ensureFaceModels(statusEl) {
       if (modelsLoaded) return;
-      statusEl.textContent = "Loading AI Face Models (3-4 sec)...";
+      if (typeof faceapi === "undefined") {
+        throw new Error("Face AI library load nahi hui. Internet check karke page refresh karo.");
+      }
+      statusEl.textContent = "Loading AI Face Models (3-5 sec)...";
       await Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
         faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
@@ -372,18 +368,20 @@
         await ensureFaceModels(statusEl);
         let added = 0;
         let failed = 0;
-        const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 });
+        const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.3 });
 
         for (let i = 0; i < files.length; i++) {
-          statusEl.textContent = `Scanning ${i + 1} / ${files.length}...`;
-          const img = await faceapi.bufferToImage(files[i]);
-          const det = await faceapi.detectSingleFace(img, opts)
+          statusEl.textContent = `Scanning photo ${i + 1} / ${files.length}...`;
+          const resizedCanvas = await fileToCanvas(files[i], 640, false);
+          const dets = await faceapi.detectAllFaces(resizedCanvas, opts)
             .withFaceLandmarks()
-            .withFaceDescriptor();
+            .withFaceDescriptors();
 
-          if (det) {
-            faceLock[targetKey].push(Array.from(det.descriptor));
-            added++;
+          if (dets.length > 0) {
+            dets.forEach((d) => {
+              faceLock[targetKey].push(Array.from(d.descriptor));
+              added++;
+            });
           } else {
             failed++;
           }
@@ -391,7 +389,9 @@
 
         if (added > 0) faceLock.enabled = true;
         updateFaceUI();
-        statusEl.textContent = `✅ +${added} added${failed ? ` (${failed} skipped - face unclear)` : ""}. Save & Publish daba do!`;
+        statusEl.textContent = added > 0
+          ? `✅ +${added} face sample(s) added! Ab upar 'Save & Publish Live' dabao.`
+          : `❌ Face detect nahi hua (${failed} failed). Clear front photo try karo.`;
       } catch (err) {
         statusEl.textContent = "Error: " + err.message;
       }
@@ -423,19 +423,19 @@
     document.getElementById("herName").oninput = (e) => faceLock.herName = e.target.value.trim() || "Her";
     document.getElementById("myName").oninput = (e) => faceLock.myName = e.target.value.trim() || "Admin Test";
 
-    // --- RECORDINGS MANAGER ---
+    // --- RECORDINGS ---
     async function loadRecordings() {
       recList.innerHTML = `<p class="tip">Loading recordings...</p>`;
       try {
         const res = await fetch(REC_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (!data || Object.keys(data).length === 0) {
           recList.innerHTML = `<p class="tip">Abhi koi scan recording nahi aayi hai.</p>`;
           return;
         }
         recList.innerHTML = "";
-        const entries = Object.entries(data).reverse();
-        entries.forEach(([id, rec]) => {
+        Object.entries(data).reverse().forEach(([id, rec]) => {
           const card = document.createElement("div");
           card.className = "rec-card";
           const ext = (rec.video || "").includes("video/mp4") ? "mp4" : "webm";
@@ -443,7 +443,7 @@
             <video controls playsinline src="${rec.video || ""}"></video>
             <div class="rec-meta">
               <strong>${rec.matchedBy || "Face Scan"}</strong>
-              <span>${rec.time || "Unknown time"}</span>
+              <span>${rec.time || ""}</span>
             </div>
             <div class="rec-actions">
               <a href="${rec.video || "#"}" download="scan-${id}.${ext}">Download</a>
@@ -457,7 +457,7 @@
           recList.appendChild(card);
         });
       } catch (err) {
-        recList.innerHTML = `<p class="tip">Error loading clips: ${err.message}</p>`;
+        recList.innerHTML = `<p class="tip">Recordings load error: ${err.message}</p>`;
       }
     }
 
@@ -469,24 +469,6 @@
     };
 
     // --- LAYERS & SONGS ---
-    function compressImage(file, callback) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const size = 680;
-          const c = document.createElement("canvas");
-          c.width = size; c.height = size;
-          const ctx = c.getContext("2d");
-          const side = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
-          callback(c.toDataURL("image/jpeg", 0.76));
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
     function drawPreview(canvas, layer, isLast) {
       const ctx = canvas.getContext("2d");
       const w = canvas.width, h = canvas.height;
@@ -529,8 +511,8 @@
             <input type="text" class="s-title" value="${s.title || ""}" placeholder="e.g. Ishq Hai" />
           </div>
           <div class="field">
-            <label>MP3 Audio URL / File Path</label>
-            <input type="text" class="s-url" value="${s.url || ""}" placeholder="song1.mp3 or https://..." />
+            <label>MP3 URL / File (e.g. song1.mp3)</label>
+            <input type="text" class="s-url" value="${s.url || ""}" placeholder="song1.mp3" />
           </div>
           <div class="field">
             <label>Start Sec</label>
@@ -554,9 +536,9 @@
         card.className = "card";
         card.innerHTML = `
           <div class="preview-box">
-            <canvas width="210" height="210"></canvas>
+            <canvas width="200" height="200"></canvas>
             <div class="tip" style="text-align:center;">
-              ${isLast ? "Final layer" : "Photo par click karke zoom point (eye) set karo"}
+              ${isLast ? "Final layer" : "Photo par click karke eye/zoom point set karo"}
             </div>
           </div>
           <div class="fields">
@@ -569,30 +551,32 @@
               </div>
             </div>
             <div class="field">
-              <label>Top Pop-up Note (Zoom hint / Message)</label>
+              <label>Top Pop-up Note</label>
               <input type="text" class="note-input" value="${layer.note || ""}" placeholder="e.g. Zoom into the eyes ✨" />
             </div>
             <div class="field-row">
               <div class="field">
-                <label>Display Style</label>
+                <label>Style</label>
                 <select class="mode-input">
-                  <option value="text" ${layer.mode === "text" ? "selected" : ""}>Text Portrait (Naam se)</option>
+                  <option value="text" ${layer.mode === "text" ? "selected" : ""}>Text Portrait</option>
                   <option value="image" ${layer.mode === "image" ? "selected" : ""}>Normal Photo / Painting</option>
                 </select>
               </div>
               <div class="field">
-                <label>Custom Text (for Text Portrait)</label>
-                <input type="text" class="text-input" value="${layer.text || ""}" placeholder="e.g. SUKOON" />
+                <label>Custom Text</label>
+                <input type="text" class="text-input" value="${layer.text || ""}" placeholder="SUKOON" />
               </div>
             </div>
             <div class="field">
               <label>Upload Photo</label>
               <input type="file" accept="image/*" class="img-input" />
+              <span class="tip img-status"></span>
             </div>
           </div>
         `;
 
         const cvs = card.querySelector("canvas");
+        const imgStatus = card.querySelector(".img-status");
         drawPreview(cvs, layer, isLast);
 
         cvs.onclick = (e) => {
@@ -603,12 +587,20 @@
           drawPreview(cvs, layer, isLast);
         };
 
-        card.querySelector(".img-input").onchange = (e) => {
-          if (e.target.files[0]) compressImage(e.target.files[0], (b64) => {
-            layer.image = b64;
+        card.querySelector(".img-input").onchange = async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            imgStatus.textContent = "Compressing...";
+            const c = await fileToCanvas(file, 560, true);
+            layer.image = c.toDataURL("image/jpeg", 0.72);
             drawPreview(cvs, layer, isLast);
-          });
+            imgStatus.textContent = "✅ Ready! Save & Publish dabao.";
+          } catch (err) {
+            imgStatus.textContent = "❌ " + err.message;
+          }
         };
+
         card.querySelector(".note-input").oninput = (e) => layer.note = e.target.value;
         card.querySelector(".mode-input").onchange = (e) => layer.mode = e.target.value;
         card.querySelector(".text-input").oninput = (e) => layer.text = e.target.value;
@@ -643,21 +635,23 @@
         showStatus("Kam se kam 1 photo layer upload karo!", "err");
         return;
       }
-      showStatus("Firebase par publish ho raha hai...", "info");
+      showStatus("Firebase par upload ho raha hai...", "info");
       try {
         const res = await fetch(DATA_URL, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ layers: validLayers, songs: validSongs, faceLock })
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} — Firebase Rules me .write: true nahi hai!`);
+        }
         layers = validLayers;
         songs = validSongs;
         renderLayers();
         renderSongs();
-        showStatus(`Published! ${validLayers.length} layers, ${validSongs.length} songs & ${faceLock.herDescriptors.length + faceLock.myDescriptors.length} face samples live hain.`, "ok");
+        showStatus(`✅ Published! ${validLayers.length} layers, ${validSongs.length} songs & ${faceLock.herDescriptors.length + faceLock.myDescriptors.length} face samples live hain.`, "ok");
       } catch (err) {
-        showStatus("Save fail hua: " + err.message + " (Firebase Rules check karo)", "err");
+        showStatus("❌ Save Failed: " + err.message, "err");
       }
     };
 
@@ -665,6 +659,7 @@
       showStatus("Firebase se data load ho raha hai...", "info");
       try {
         const res = await fetch(DATA_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status} — Firebase Rules check karo`);
         const data = await res.json();
         if (data) {
           layers = Array.isArray(data.layers) ? data.layers : [];
@@ -677,18 +672,20 @@
               myDescriptors: Array.isArray(data.faceLock.myDescriptors) ? data.faceLock.myDescriptors : []
             };
           }
-          showStatus("Data load ho gaya. Edit karke Save & Publish kar sakte ho.", "ok");
+          showStatus("Connected to Firebase! Edit karke Save & Publish kar sakte ho.", "ok");
         } else {
           layers = [{ image: "", mode: "text", text: "SUKOON ", note: "Zoom into the eyes ✨", tx: 0.5, ty: 0.45 }];
           songs = [{ title: "Song 1", url: "", startSec: 0 }];
-          statusBox.style.display = "none";
+          showStatus("Firebase connected! Nayi photos upload karke Save karo.", "ok");
         }
-        updateFaceUI();
-        renderLayers();
-        renderSongs();
       } catch (err) {
-        showStatus("Load error: " + err.message, "err");
+        layers = [{ image: "", mode: "text", text: "SUKOON ", note: "Zoom into the eyes ✨", tx: 0.5, ty: 0.45 }];
+        songs = [{ title: "Song 1", url: "", startSec: 0 }];
+        showStatus("❌ Firebase Error: " + err.message, "err");
       }
+      updateFaceUI();
+      renderLayers();
+      renderSongs();
     }
 
     loadData();
