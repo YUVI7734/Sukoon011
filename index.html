@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
-  <!-- Import map so Three.js + OrbitControls load reliably on all mobile browsers -->
   <script type="importmap">
     {
       "imports": {
@@ -19,8 +18,8 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at top, #1f1422 0%, #0d0810 65%, #070509 100%);
-      color: #fdf6f8;
+      background: radial-gradient(circle at top, #281219 0%, #0d0609 65%, #070305 100%);
+      color: #fdf2f4;
       height: 100dvh;
       overflow: hidden;
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -30,14 +29,13 @@
       touch-action: none;
     }
 
-    /* Mixed Emoji + Aradhya + SUKOON Rain */
-    #rainCanvas {
+    #heartCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 35;
+      z-index: 30;
       transition: opacity 1.2s ease;
     }
 
@@ -45,8 +43,8 @@
     #faceLockScreen {
       position: fixed;
       inset: 0;
-      z-index: 90;
-      background: radial-gradient(circle at center, #231628 0%, #09060b 100%);
+      z-index: 95;
+      background: radial-gradient(circle at center, #2a121a 0%, #090406 100%);
       display: none;
       flex-direction: column;
       justify-content: center;
@@ -62,8 +60,8 @@
       height: 220px;
       border-radius: 50%;
       padding: 5px;
-      background: linear-gradient(135deg, #f59e0b, #fda4af, #8b5cf6);
-      box-shadow: 0 0 42px rgba(251, 182, 198, 0.3);
+      background: linear-gradient(135deg, #fb7185, #fde68a, #be123c);
+      box-shadow: 0 0 42px rgba(251, 113, 133, 0.35);
       overflow: hidden;
     }
     .cam-ring video {
@@ -72,16 +70,16 @@
     }
     .scan-line {
       position: absolute; left: 0; width: 100%; height: 3px;
-      background: linear-gradient(90deg, transparent, #fde68a, #f9a8d4, transparent);
-      box-shadow: 0 0 12px #fde68a;
+      background: linear-gradient(90deg, transparent, #fde68a, #fb7185, transparent);
+      box-shadow: 0 0 12px #fb7185;
       animation: sweep 2.2s ease-in-out infinite;
     }
     @keyframes sweep { 0%, 100% { top: 12%; opacity: 0.4; } 50% { top: 86%; opacity: 1; } }
-    .scan-msg { font-family: 'Cormorant Garamond', serif; font-size: 24px; color: #fef3c7; min-height: 32px; }
+    .scan-msg { font-family: 'Cormorant Garamond', serif; font-size: 24px; color: #ffe4ea; min-height: 32px; }
     .pin-box { display: flex; gap: 8px; margin-top: 6px; }
     .pin-box input {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(253, 230, 138, 0.35);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(251, 182, 198, 0.3);
       color: #fff; padding: 9px 14px; border-radius: 12px; width: 130px; text-align: center; outline: none;
     }
 
@@ -89,42 +87,40 @@
     #introScreen {
       position: fixed;
       inset: 0;
-      z-index: 70;
+      z-index: 80;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
       padding: 24px;
-      background: radial-gradient(circle at center, rgba(35, 20, 38, 0.86) 0%, rgba(10, 7, 13, 0.96) 100%);
+      background: radial-gradient(circle at center, rgba(48, 20, 30, 0.88) 0%, rgba(10, 5, 7, 0.97) 100%);
       transition: opacity 1s ease, transform 1s ease;
     }
     #introScreen.hide { opacity: 0; transform: scale(1.06); pointer-events: none; }
-    .ny-tag { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: #fde68a; }
+    .ny-tag { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: #f6c4cf; }
     .sukoon-title {
       font-family: 'Cormorant Garamond', serif;
       font-size: clamp(56px, 15vw, 114px);
       font-weight: 600;
       letter-spacing: 12px;
       margin: 10px 0 8px 12px;
-      background: linear-gradient(135deg, #fffdf7 0%, #fde68a 48%, #f9a8d4 100%);
+      background: linear-gradient(135deg, #fff7f8 0%, #f9c5d1 48%, #fcd34d 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 28px rgba(253, 230, 138, 0.32));
+      filter: drop-shadow(0 0 30px rgba(244, 114, 142, 0.38));
     }
-    .intro-sub { font-size: 14px; color: #e2d5e8; max-width: 320px; line-height: 1.65; }
+    .intro-sub { font-size: 14px; color: #dab7bf; max-width: 310px; line-height: 1.6; }
     #enterBtn {
       margin-top: 32px; padding: 14px 36px; border-radius: 999px;
-      border: 1px solid rgba(253, 230, 138, 0.5);
-      background: linear-gradient(135deg, rgba(217, 119, 6, 0.55), rgba(190, 24, 93, 0.65));
-      color: #fffdf7; font-size: 14px; font-weight: 600; letter-spacing: 1.4px; cursor: pointer;
-      box-shadow: 0 8px 30px rgba(217, 119, 6, 0.28);
-      transition: transform 0.2s ease;
+      border: 1px solid rgba(251, 182, 198, 0.45);
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.45), rgba(159, 18, 57, 0.7));
+      color: #fff5f7; font-size: 14px; font-weight: 500; letter-spacing: 1.5px; cursor: pointer;
+      box-shadow: 0 8px 30px rgba(225, 29, 72, 0.35);
     }
-    #enterBtn:hover { transform: translateY(-2px) scale(1.03); }
     #enterBtn:disabled { opacity: 0.5; cursor: wait; }
 
-    /* 3. 3D SIMULATION OVERLAY */
+    /* 3. 3D CRICKET + MAY STORY SIMULATION OVERLAY */
     #storyOverlay {
       position: fixed;
       inset: 0;
@@ -132,9 +128,9 @@
       background: #10131b;
       display: none;
       overflow: hidden;
-      transition: opacity 1s ease;
+      transition: opacity 1.1s ease;
     }
-    #threeContainer {
+    #game {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -144,34 +140,30 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(circle at center, transparent 52%, rgba(10, 8, 14, 0.62) 100%);
+      background: radial-gradient(circle at center, transparent 52%, rgba(10, 6, 10, 0.65) 100%);
       z-index: 52;
     }
-    .top-story-tag {
+    #mayHeader {
       position: absolute;
       top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 58;
+      z-index: 56;
       font-size: 11px;
-      letter-spacing: 4px;
-      text-transform: uppercase;
+      letter-spacing: 4.5px;
       color: #fde68a;
-      background: rgba(16, 13, 22, 0.65);
-      padding: 6px 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(253, 230, 138, 0.28);
-      backdrop-filter: blur(8px);
+      text-shadow: 0 2px 10px #000;
+      pointer-events: none;
       white-space: nowrap;
     }
     .skip-btn {
       position: fixed;
       top: 14px;
       right: 14px;
-      z-index: 65;
-      background: rgba(18, 14, 24, 0.72);
-      border: 1px solid rgba(253, 230, 138, 0.35);
-      color: #fef3c7;
+      z-index: 68;
+      background: rgba(20, 10, 15, 0.72);
+      border: 1px solid rgba(251, 182, 198, 0.38);
+      color: #ffe4ea;
       padding: 7px 14px;
       border-radius: 999px;
       font-size: 12px;
@@ -180,18 +172,17 @@
       backdrop-filter: blur(10px);
     }
 
-    /* Title Card */
     #titleCard {
       position: absolute;
       inset: 0;
-      z-index: 59;
+      z-index: 62;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
       padding: 24px;
-      background: rgba(14, 11, 20, 0.82);
+      background: rgba(12, 5, 9, 0.82);
       backdrop-filter: blur(8px);
       opacity: 0;
       pointer-events: none;
@@ -202,176 +193,191 @@
       font-family: 'Cormorant Garamond', serif;
       font-size: clamp(32px, 8vw, 60px);
       font-style: italic;
-      background: linear-gradient(135deg, #fffdf7, #fde68a, #f9a8d4);
+      background: linear-gradient(135deg, #fff5f7, #fda4af, #fde68a);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      max-width: 720px;
+      max-width: 700px;
       line-height: 1.25;
       margin-top: 10px;
     }
 
-    /* Story Caption */
-    #storyCaption {
+    #storyText {
       position: absolute;
       top: 11%;
       left: 50%;
       transform: translateX(-50%) translateY(8px);
-      z-index: 56;
-      width: min(90vw, 620px);
-      background: rgba(16, 13, 22, 0.74);
+      z-index: 58;
+      width: min(92vw, 620px);
+      background: rgba(16, 9, 14, 0.74);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(253, 230, 138, 0.3);
+      border: 1px solid rgba(253, 230, 138, 0.32);
       padding: 14px 22px;
-      border-radius: 18px;
+      border-radius: 20px;
       text-align: center;
       font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(20px, 5vw, 30px);
+      font-size: clamp(20px, 4.8vw, 30px);
       font-style: italic;
-      color: #fffdf7;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      line-height: 1.35;
+      color: #fff5f7;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.75s ease, transform 0.75s ease;
     }
-    #storyCaption.show {
+    #storyText.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Interactive Phone Card (Home Scene) */
-    #phoneModal {
+    #simHint {
       position: absolute;
-      bottom: 14%;
+      bottom: 66px;
       left: 50%;
-      transform: translateX(-50%) translateY(36px) scale(0.92);
-      z-index: 62;
-      width: min(86vw, 290px);
-      background: linear-gradient(180deg, rgba(24, 29, 42, 0.95), rgba(14, 17, 26, 0.98));
-      backdrop-filter: blur(16px);
-      border: 1.5px solid rgba(253, 230, 138, 0.35);
-      border-radius: 28px;
-      padding: 22px 20px 26px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.75);
-      opacity: 0;
+      transform: translateX(-50%);
+      z-index: 56;
+      font-size: 11px;
+      color: rgba(255, 240, 245, 0.72);
+      background: rgba(15, 10, 14, 0.55);
+      padding: 5px 12px;
+      border-radius: 999px;
       pointer-events: none;
-      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #phoneModal.show {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
-    .phone-notch {
-      width: 68px; height: 5px; background: rgba(255,255,255,0.18); border-radius: 99px; margin-bottom: 4px;
-    }
-    .ig-avatar {
-      width: 88px; height: 88px; border-radius: 50%; padding: 3px;
-      background: linear-gradient(135deg, #fde68a, #f9a8d4, #60a5fa);
-    }
-    .ig-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #000; }
-    .ig-name { font-size: 20px; font-weight: 700; color: #fff; }
-    .ig-sub { font-size: 12px; color: #cbd5e1; margin-top: -4px; }
-    .ig-q { font-size: 13px; color: #fde68a; margin-top: 4px; text-align: center; }
-
-    .follow-btn {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.6px;
-      margin-top: 6px;
-      cursor: pointer;
-      transition: background 0.35s ease, transform 0.15s ease;
-      animation: pulseBtn 1.8s ease-in-out infinite;
-    }
-    .follow-btn:active { transform: scale(0.95); }
-    .follow-btn.following {
-      animation: none;
-      background: #1e293b;
-      border: 1px solid rgba(253, 230, 138, 0.55);
-      color: #fde68a;
-    }
-    @keyframes pulseBtn {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55); }
-      50% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+      white-space: nowrap;
     }
 
-    .shaking-hand {
+    #simButtons {
       position: absolute;
-      bottom: -30px;
-      right: 18px;
-      font-size: 42px;
-      opacity: 0;
-      pointer-events: none;
-      transition: bottom 1.2s ease, right 1.2s ease, opacity 0.5s ease;
-    }
-    .shaking-hand.approach {
-      bottom: 12px;
-      right: 34%;
-      opacity: 1;
-      animation: nervousShake 0.12s linear infinite;
-    }
-    .shaking-hand.done {
-      opacity: 0;
-      animation: none;
-    }
-    @keyframes nervousShake {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      25% { transform: translate(-2.6px, 1.6px) rotate(-3deg); }
-      50% { transform: translate(2.6px, -1.6px) rotate(3deg); }
-      75% { transform: translate(-2px, -1px) rotate(-2deg); }
-      100% { transform: translate(0, 0) rotate(0deg); }
-    }
-
-    /* Bottom Scene Switcher Bar (Optional manual jump / replay) */
-    #storyControls {
-      position: fixed;
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 64;
       display: flex;
-      gap: 6px;
+      gap: 7px;
       flex-wrap: wrap;
       justify-content: center;
-      width: min(96vw, 560px);
-      background: rgba(16, 13, 22, 0.72);
-      backdrop-filter: blur(10px);
-      padding: 8px 10px;
-      border-radius: 16px;
-      border: 1px solid rgba(253, 230, 138, 0.22);
+      width: 96%;
     }
-    .sc-btn {
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(253, 230, 138, 0.28);
-      color: #fef3c7;
-      padding: 7px 11px;
-      border-radius: 10px;
-      font-size: 11px;
+    .sim-btn {
+      padding: 9px 13px;
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      border-radius: 12px;
+      background: rgba(24, 14, 20, 0.78);
+      backdrop-filter: blur(10px);
+      color: #fde68a;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .sc-btn.active {
-      background: linear-gradient(135deg, #d97706, #be185d);
-      border-color: transparent;
+    .sim-btn:hover { background: rgba(225, 29, 72, 0.55); color: #fff; }
+
+    /* Phone Follow Modal */
+    #phone {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -44%) scale(0.92);
+      z-index: 66;
+      width: min(84vw, 285px);
+      background: linear-gradient(180deg, rgba(28, 22, 34, 0.95), rgba(16, 12, 20, 0.98));
+      backdrop-filter: blur(16px);
+      border: 2px solid rgba(249, 197, 209, 0.35);
+      border-radius: 28px;
+      padding: 22px 20px 24px;
+      text-align: center;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(225, 29, 72, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #phone.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .phone-notch {
+      width: 68px; height: 5px; background: rgba(255,255,255,0.2); border-radius: 99px; margin: 0 auto 10px;
+    }
+    .ig-avatar {
+      width: 84px; height: 84px; border-radius: 50%; padding: 3px; margin: 8px auto 10px;
+      background: linear-gradient(135deg, #fb7185, #fde68a, #be123c);
+    }
+    .ig-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #000; }
+    #girlName { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .phone-sub { font-size: 12px; color: #d6b8c0; }
+    .phone-divider { border: 0; border-top: 1px solid rgba(255,255,255,0.12); margin: 12px 0; }
+    #phoneText { font-size: 13px; color: #fde68a; min-height: 20px; }
+
+    #followBtn {
+      position: relative;
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #e11d48);
       color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.8px;
+      margin-top: 12px;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.35s ease, box-shadow 0.35s ease;
+    }
+    #followBtn.pressing { transform: scale(0.92); box-shadow: 0 0 24px rgba(251, 113, 133, 0.85); }
+    #followBtn.followed {
+      background: #27222c;
+      border: 1px solid rgba(253, 230, 138, 0.55);
+      color: #fde68a;
     }
 
-    /* 4. MAIN PURE TEXT ZOOM STAGE */
+    /* Animated Shaking Hand that Physically Clicks Follow */
+    #autoHand {
+      position: absolute;
+      bottom: -44px;
+      right: 14px;
+      font-size: 46px;
+      opacity: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.75));
+      transition: bottom 1.2s cubic-bezier(0.22, 1, 0.36, 1), right 1.2s ease, opacity 0.5s ease, transform 0.18s ease;
+    }
+    #autoHand.shaking {
+      bottom: 8px;
+      right: 26%;
+      opacity: 1;
+      animation: handTremble 0.11s linear infinite;
+    }
+    #autoHand.aiming {
+      bottom: 34px;
+      right: 40%;
+      opacity: 1;
+      animation: handTrembleSoft 0.18s linear infinite;
+    }
+    #autoHand.pressing {
+      bottom: 42px;
+      right: 40%;
+      opacity: 1;
+      animation: none;
+      transform: scale(0.84) translateY(-6px);
+    }
+    @keyframes handTremble {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-4px, 2.5px) rotate(-5deg); }
+      50% { transform: translate(4px, -2.5px) rotate(5deg); }
+      75% { transform: translate(-3px, -2px) rotate(-3deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    @keyframes handTrembleSoft {
+      0% { transform: translate(0, 0); }
+      50% { transform: translate(2px, -1.5px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    /* 4. PURE TEXT ZOOM STAGE */
     #stage {
       width: min(100vw, 100dvh);
       height: min(100vw, 100dvh);
       display: block;
       border-radius: 16px;
-      box-shadow: 0 0 65px rgba(253, 230, 138, 0.12);
+      box-shadow: 0 0 65px rgba(244, 114, 142, 0.14);
     }
     .note-popup {
       position: fixed;
@@ -379,9 +385,9 @@
       left: 50%;
       transform: translateX(-50%);
       max-width: min(92vw, 490px);
-      background: rgba(26, 18, 30, 0.84);
+      background: rgba(34, 17, 23, 0.82);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(253, 230, 138, 0.3);
+      border: 1px solid rgba(249, 197, 209, 0.28);
       padding: 12px 22px;
       border-radius: 999px;
       text-align: center;
@@ -389,7 +395,7 @@
       transition: opacity 0.4s ease, transform 0.4s ease;
     }
     .note-popup.switching { opacity: 0; transform: translateX(-50%) translateY(-10px); }
-    .note-text { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; color: #fef3c7; }
+    .note-text { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; color: #ffe4ea; }
 
     .hud {
       position: fixed;
@@ -397,9 +403,9 @@
       left: 50%;
       transform: translateX(-50%);
       width: min(92vw, 500px);
-      background: rgba(24, 17, 28, 0.84);
+      background: rgba(30, 15, 20, 0.84);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(253, 230, 138, 0.24);
+      border: 1px solid rgba(249, 197, 209, 0.22);
       padding: 14px 16px;
       border-radius: 20px;
       display: flex;
@@ -408,28 +414,27 @@
       z-index: 15;
     }
     .zoom-row { display: flex; align-items: center; gap: 10px; }
-    input[type="range"] { flex: 1; accent-color: #f59e0b; height: 5px; cursor: pointer; }
+    input[type="range"] { flex: 1; accent-color: #fb7185; height: 5px; cursor: pointer; }
     .music-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      border-top: 1px solid rgba(253, 230, 138, 0.14); padding-top: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-top: 1px solid rgba(249, 197, 209, 0.14); padding-top: 10px;
     }
-    .song-info { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #fde68a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .song-info { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #f6c4cf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hud-btn {
-      background: rgba(253, 230, 138, 0.15);
-      border: 1px solid rgba(253, 230, 138, 0.35);
-      color: #fef3c7; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      background: rgba(251, 113, 133, 0.2);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #ffe4ea; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
     }
-    .hud-btn.primary { background: linear-gradient(135deg, #d97706, #be185d); border: none; color: #fff; }
+    .hud-btn.primary { background: linear-gradient(135deg, #e11d48, #be123c); border: none; }
   </style>
 </head>
 <body>
 
-  <!-- Mixed Emoji + Aradhya + SUKOON Rain -->
-  <canvas id="rainCanvas"></canvas>
+  <canvas id="heartCanvas"></canvas>
 
   <!-- 1. FACE LOCK -->
   <div id="faceLockScreen">
-    <div class="ny-tag">Happy New Year 2027 ✨</div>
+    <div class="ny-tag">Private New Year Gift</div>
     <div class="cam-ring">
       <video id="camVideo" autoplay muted playsinline></video>
       <div class="scan-line"></div>
@@ -443,41 +448,47 @@
 
   <!-- 2. INTRO SCREEN -->
   <div id="introScreen">
-    <div class="ny-tag">Happy New Year 2027 ✨</div>
+    <div class="ny-tag">Happy New Year 2027</div>
     <h1 class="sukoon-title">SUKOON</h1>
-    <p class="intro-sub">A small throwback to a May memory & a little New Year surprise for a great friend ✨</p>
-    <button id="enterBtn" disabled>Loading surprise...</button>
+    <p class="intro-sub">A May to Remember — how unexpectedly I found you.</p>
+    <button id="enterBtn" disabled>Loading magic...</button>
   </div>
 
-  <!-- 3. 3D SIMULATION OVERLAY -->
+  <!-- 3. 3D CRICKET & MAY STORY SIMULATION -->
   <div id="storyOverlay">
-    <div id="threeContainer"></div>
+    <div id="game"></div>
     <div class="story-vignette"></div>
-    <div class="top-story-tag">A MAY TO REMEMBER ✨</div>
-    <button class="skip-btn" id="skipStoryBtn">Go to Art ⏭</button>
+    <div id="mayHeader">A MAY TO REMEMBER</div>
+    <button class="skip-btn" id="skipStoryBtn">Go to Zoom Art ⏭</button>
 
     <div id="titleCard">
-      <div class="ny-tag">May • School Ground</div>
-      <div class="story-heading">How unexpectedly I noticed a great friend...</div>
+      <div class="ny-tag">May • A Memory</div>
+      <div class="story-heading">How unexpectedly I found you...</div>
     </div>
 
-    <div id="storyCaption"></div>
+    <div id="storyText"></div>
 
-    <div id="phoneModal">
+    <!-- Phone Follow Modal -->
+    <div id="phone">
       <div class="phone-notch"></div>
+      <div style="font-size:10px;color:#bda3b0;letter-spacing:3px">SOCIAL PROFILE</div>
       <div class="ig-avatar"><img id="homeAradhyaAvatar" alt="Aradhya" /></div>
-      <div class="ig-name" id="phoneHerName">Aradhya</div>
-      <div class="ig-sub">A familiar face from May ✨</div>
-      <div class="ig-q" id="phoneQuestion">Should I send the request?</div>
-      <button class="follow-btn" id="simFollowBtn">FOLLOW</button>
-      <div class="shaking-hand" id="shakingHand">👆🏻</div>
+      <h2 id="girlName">Aradhya</h2>
+      <p class="phone-sub">A familiar face from May ❤️</p>
+      <hr class="phone-divider">
+      <p id="phoneText">Should I send the request?</p>
+      <button id="followBtn">FOLLOW</button>
+      <p style="font-size:10px;color:#9da9bd;margin-top:10px;">A little courage. A little hope.</p>
+      <div id="autoHand">👆🏻</div>
     </div>
 
-    <div id="storyControls">
-      <button class="sc-btn" id="btnCricket">🏏 Cricket</button>
-      <button class="sc-btn" id="btnGround">🌍 360° Ground</button>
-      <button class="sc-btn" id="btnSeeHer">👀 Saw Her</button>
-      <button class="sc-btn" id="btnHome">🏠 Home</button>
+    <div id="simHint">Drag to rotate 3D camera · Auto-playing story</div>
+
+    <div id="simButtons">
+      <button class="sim-btn" id="btnCricket">🏏 Cricket</button>
+      <button class="sim-btn" id="btnGround">360° Ground</button>
+      <button class="sim-btn" id="btnSeeHer">I saw her</button>
+      <button class="sim-btn" id="btnHome">🏠 Home</button>
     </div>
   </div>
 
@@ -492,13 +503,13 @@
       <button class="hud-btn primary" id="playZoomBtn">Auto Zoom</button>
       <input type="range" id="zoomSlider" min="0" max="1" step="0.002" value="0" />
       <button class="hud-btn" id="resetBtn">Reset</button>
+      <button class="hud-btn" id="replayStoryBtn">3D Story</button>
     </div>
     <div class="music-row" id="musicRow" style="display:none;">
       <div class="song-info"><span>🎵</span><span id="songTitle">Playing...</span></div>
       <div style="display:flex; gap:6px;">
-        <button class="hud-btn" id="replayStoryBtn">🎬 Story</button>
         <button class="hud-btn" id="muteBtn">Pause</button>
-        <button class="hud-btn" id="nextSongBtn">Next ⏭</button>
+        <button class="hud-btn" id="nextSongBtn">Next Song ⏭</button>
       </div>
     </div>
   </div>
@@ -514,76 +525,39 @@
     const REC_URL = `${DB_BASE}/sukoonRecordings.json`;
     const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/";
 
-    // --- 1. MIXED EMOJI + ARADHYA + SUKOON RAIN ---
-    const rCanvas = document.getElementById("rainCanvas");
-    const rCtx = rCanvas.getContext("2d");
-    const rainEmojis = ["✨", "🌟", "🌸", "🦋", "💫", "🌻", "🤍", "💖", "🎉", "🎶", "😊", "🩷", "⭐", "🌷"];
-    let rainDrops = [];
+    // --- 1. HEARTS RAIN ---
+    const hCanvas = document.getElementById("heartCanvas");
+    const hCtx = hCanvas.getContext("2d");
+    const heartSymbols = ["❤️", "🩷", "🤍", "❣️", "✨", "💖"];
+    let hearts = [];
 
-    function resizeRain() { rCanvas.width = window.innerWidth; rCanvas.height = window.innerHeight; }
-    window.addEventListener("resize", resizeRain);
-    resizeRain();
+    function resizeHearts() { hCanvas.width = window.innerWidth; hCanvas.height = window.innerHeight; }
+    window.addEventListener("resize", resizeHearts);
+    resizeHearts();
 
-    function createRainDrop(startRandomY = true) {
-      const roll = Math.random();
-      let type = "emoji", text = rainEmojis[Math.floor(Math.random() * rainEmojis.length)];
-      let color = "#ffffff", size = 14 + Math.random() * 14;
-
-      // Mix Aradhya & SUKOON names gracefully into the rain
-      if (roll < 0.14) {
-        type = "name";
-        text = "Aradhya ✨";
-        color = "#fde68a";
-        size = 15 + Math.random() * 7;
-      } else if (roll < 0.24) {
-        type = "name";
-        text = "SUKOON";
-        color = "#f9a8d4";
-        size = 13 + Math.random() * 6;
-      }
-
-      return {
-        type,
-        text,
-        color,
+    for (let i = 0; i < 48; i++) {
+      hearts.push({
         x: Math.random() * window.innerWidth,
-        y: startRandomY ? (Math.random() * window.innerHeight - window.innerHeight) : -30,
-        size,
-        speed: type === "name" ? (0.85 + Math.random() * 1.1) : (1.1 + Math.random() * 1.9),
+        y: Math.random() * window.innerHeight - window.innerHeight,
+        size: 13 + Math.random() * 15,
+        speed: 1.1 + Math.random() * 2,
         sway: Math.random() * Math.PI * 2,
-        opacity: type === "name" ? (0.55 + Math.random() * 0.35) : (0.45 + Math.random() * 0.5)
-      };
-    }
-
-    for (let i = 0; i < 58; i++) rainDrops.push(createRainDrop(true));
-
-    function animateRain() {
-      rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
-      rainDrops.forEach((d) => {
-        d.y += d.speed;
-        d.sway += 0.018;
-        const drawX = d.x + Math.sin(d.sway) * 16;
-        if (d.y > rCanvas.height + 40) {
-          d.y = -30;
-          d.x = Math.random() * rCanvas.width;
-        }
-        rCtx.save();
-        rCtx.globalAlpha = d.opacity;
-        if (d.type === "name") {
-          rCtx.font = `italic 600 ${d.size}px 'Cormorant Garamond', Georgia, serif`;
-          rCtx.fillStyle = d.color;
-          rCtx.shadowColor = d.color;
-          rCtx.shadowBlur = 10;
-          rCtx.fillText(d.text, drawX, d.y);
-        } else {
-          rCtx.font = `${d.size}px serif`;
-          rCtx.fillText(d.text, drawX, d.y);
-        }
-        rCtx.restore();
+        symbol: heartSymbols[Math.floor(Math.random() * heartSymbols.length)],
+        opacity: 0.45 + Math.random() * 0.55
       });
-      requestAnimationFrame(animateRain);
     }
-    animateRain();
+    function animateHearts() {
+      hCtx.clearRect(0, 0, hCanvas.width, hCanvas.height);
+      hearts.forEach((h) => {
+        h.y += h.speed; h.sway += 0.02;
+        if (h.y > hCanvas.height + 30) { h.y = -30; h.x = Math.random() * hCanvas.width; }
+        hCtx.globalAlpha = h.opacity;
+        hCtx.font = `${h.size}px serif`;
+        hCtx.fillText(h.symbol, h.x + Math.sin(h.sway) * 14, h.y);
+      });
+      requestAnimationFrame(animateHearts);
+    }
+    animateHearts();
 
     // --- 2. FACE LOCK + SCAN RECORDING ---
     function getSupportedMimeType() {
@@ -613,12 +587,12 @@
         if (unlocked) return;
         unlocked = true; matchedLabel = who;
         clearInterval(scanTimer);
-        scanMsg.textContent = "Verified ✨ Welcome!";
+        scanMsg.textContent = "It's you ✨ Welcome...";
         setTimeout(() => {
           stopAndUpload();
           lockScreen.style.opacity = "0";
           setTimeout(() => lockScreen.style.display = "none", 900);
-        }, 1100);
+        }, 1200);
       }
 
       document.getElementById("pinUnlockBtn").onclick = () => {
@@ -682,109 +656,93 @@
       }
     }
 
-    // --- 3. 3D CRICKET + SCHOOL GROUND + HOME SIMULATION ---
+    // --- 3. ENHANCED 3D CRICKET + MAY TO REMEMBER SIMULATION ---
     const storyOverlay = document.getElementById("storyOverlay");
-    const threeContainer = document.getElementById("threeContainer");
+    const gameContainer = document.getElementById("game");
     const titleCard = document.getElementById("titleCard");
-    const storyCaption = document.getElementById("storyCaption");
-    const phoneModal = document.getElementById("phoneModal");
-    const phoneQuestion = document.getElementById("phoneQuestion");
-    const simFollowBtn = document.getElementById("simFollowBtn");
-    const shakingHand = document.getElementById("shakingHand");
-
-    const btnCricket = document.getElementById("btnCricket");
-    const btnGround = document.getElementById("btnGround");
-    const btnSeeHer = document.getElementById("btnSeeHer");
-    const btnHome = document.getElementById("btnHome");
+    const storyTextEl = document.getElementById("storyText");
+    const phoneEl = document.getElementById("phone");
+    const phoneTextEl = document.getElementById("phoneText");
+    const followBtn = document.getElementById("followBtn");
+    const autoHand = document.getElementById("autoHand");
 
     let storyHerPic = "";
     let storyMyPic = "";
     let storyHerName = "Aradhya";
-    let storyTimers = [];
-    let storyIntervals = [];
+
     let storyRunning = false;
     let threeRenderer = null;
+    let activeTimers = [];
+    let storyHideTimer = null;
 
-    function clearStoryTasks() {
-      storyTimers.forEach(clearTimeout);
-      storyIntervals.forEach(clearInterval);
-      storyTimers = [];
-      storyIntervals = [];
+    function schedule(fn, ms) {
+      const id = setTimeout(fn, ms);
+      activeTimers.push(id);
+      return id;
     }
 
-    function showCaption(html, duration = 0) {
-      storyCaption.classList.remove("show");
-      const t1 = setTimeout(() => {
-        if (!html) return;
-        storyCaption.innerHTML = html;
-        storyCaption.classList.add("show");
-        if (duration > 0) {
-          const t2 = setTimeout(() => storyCaption.classList.remove("show"), duration);
-          storyTimers.push(t2);
-        }
-      }, 220);
-      storyTimers.push(t1);
+    function clearAllStoryTimers() {
+      activeTimers.forEach(clearTimeout);
+      activeTimers = [];
+      clearTimeout(storyHideTimer);
     }
 
-    function setActiveSceneBtn(activeBtn) {
-      [btnCricket, btnGround, btnSeeHer, btnHome].forEach((b) => b.classList.remove("active"));
-      if (activeBtn) activeBtn.classList.add("active");
+    function showStoryText(msg, duration = 3800) {
+      clearTimeout(storyHideTimer);
+      storyTextEl.innerHTML = msg;
+      storyTextEl.classList.add("show");
+      if (duration > 0) {
+        storyHideTimer = setTimeout(() => storyTextEl.classList.remove("show"), duration);
+      }
     }
 
-    // Floating Name + Uploaded Photo Sprite in 3D
     function createBadgeSprite(label, imgSrc, borderColor = "#fde68a", hasPhoto = false) {
       const c = document.createElement("canvas");
       c.width = 256;
       c.height = hasPhoto ? 280 : 90;
-      const ctx = c.getContext("2d");
+      const bCtx = c.getContext("2d");
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
 
       function drawBadge(imgObj) {
-        ctx.clearRect(0, 0, c.width, c.height);
+        bCtx.clearRect(0, 0, c.width, c.height);
         if (hasPhoto) {
-          const cx = 128, cy = 96, r = 74;
-          ctx.save();
-          ctx.shadowColor = borderColor;
-          ctx.shadowBlur = 20;
-          ctx.beginPath();
-          ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
-          ctx.fillStyle = borderColor;
-          ctx.fill();
-          ctx.restore();
+          const cx = 128, cy = 96, r = 72;
+          bCtx.save();
+          bCtx.shadowColor = borderColor;
+          bCtx.shadowBlur = 20;
+          bCtx.beginPath();
+          bCtx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+          bCtx.fillStyle = borderColor;
+          bCtx.fill();
+          bCtx.restore();
 
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.clip();
-          if (imgObj) {
-            ctx.drawImage(imgObj, cx - r, cy - r, r * 2, r * 2);
-          } else {
-            ctx.fillStyle = "#221a2d";
-            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-            ctx.fillStyle = "#fef3c7";
-            ctx.font = "600 54px system-ui";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(label[0], cx, cy);
+          bCtx.save();
+          bCtx.beginPath();
+          bCtx.arc(cx, cy, r, 0, Math.PI * 2);
+          bCtx.clip();
+          if (imgObj) bCtx.drawImage(imgObj, cx - r, cy - r, r * 2, r * 2);
+          else {
+            bCtx.fillStyle = "#2b1620";
+            bCtx.fillRect(cx - r, cy - r, r * 2, r * 2);
           }
-          ctx.restore();
+          bCtx.restore();
         }
 
         const pillY = hasPhoto ? 202 : 16;
-        ctx.fillStyle = "rgba(16, 13, 22, 0.86)";
-        ctx.strokeStyle = borderColor;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(22, pillY, 212, 54, 27);
-        ctx.fill();
-        ctx.stroke();
+        bCtx.fillStyle = "rgba(18, 9, 14, 0.85)";
+        bCtx.strokeStyle = borderColor;
+        bCtx.lineWidth = 3;
+        bCtx.beginPath();
+        bCtx.roundRect(24, pillY, 208, 54, 27);
+        bCtx.fill();
+        bCtx.stroke();
 
-        ctx.fillStyle = "#fffdf7";
-        ctx.font = "600 28px 'Plus Jakarta Sans', system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(label, 128, pillY + 28);
+        bCtx.fillStyle = "#fff5f7";
+        bCtx.font = "600 28px 'Plus Jakarta Sans', system-ui, sans-serif";
+        bCtx.textAlign = "center";
+        bCtx.textBaseline = "middle";
+        bCtx.fillText(label, 128, pillY + 28);
         tex.needsUpdate = true;
       }
 
@@ -795,73 +753,83 @@
         im.src = imgSrc;
       }
 
-      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
-      const sprite = new THREE.Sprite(mat);
-      sprite.scale.set(hasPhoto ? 1.65 : 1.4, hasPhoto ? 1.8 : 0.5, 1);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sprite.scale.set(hasPhoto ? 1.6 : 1.35, hasPhoto ? 1.75 : 0.48, 1);
       sprite.renderOrder = 999;
       return sprite;
     }
 
     function finishStory() {
-      clearStoryTasks();
+      clearAllStoryTimers();
       storyRunning = false;
+      phoneEl.classList.remove("show");
+      storyTextEl.classList.remove("show");
       storyOverlay.style.opacity = "0";
       setTimeout(() => {
         storyOverlay.style.display = "none";
         if (threeRenderer) {
           threeRenderer.dispose();
-          threeContainer.innerHTML = "";
+          gameContainer.innerHTML = "";
           threeRenderer = null;
         }
         hud.style.display = "flex";
-        rCanvas.style.opacity = "0.28";
+        hCanvas.style.opacity = "0.22";
         updateTopNote(0);
-      }, 900);
+      }, 950);
     }
 
     function start3DStorySimulation() {
-      clearStoryTasks();
+      clearAllStoryTimers();
       storyOverlay.style.display = "block";
       storyOverlay.style.opacity = "1";
       hud.style.display = "none";
       notePopup.style.display = "none";
-      rCanvas.style.opacity = "0.22";
+      hCanvas.style.opacity = "0.14";
       storyRunning = true;
 
       // Reset Phone UI
-      phoneModal.classList.remove("show");
-      simFollowBtn.classList.remove("following");
-      simFollowBtn.textContent = "FOLLOW";
-      phoneQuestion.textContent = "Should I send the request?";
-      shakingHand.classList.remove("approach", "done");
+      phoneEl.classList.remove("show");
+      phoneEl.style.transform = "";
+      followBtn.textContent = "FOLLOW";
+      followBtn.classList.remove("followed", "pressing");
+      phoneTextEl.textContent = "Should I send the request?";
+      autoHand.className = "";
 
+      // ---------------- THREE.JS SETUP ----------------
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x9bbbd0);
-      scene.fog = new THREE.Fog(0x9bbbd0, 35, 105);
+      scene.background = new THREE.Color(0x9ec0d8);
+      scene.fog = new THREE.Fog(0x9ec0d8, 42, 110);
 
-      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 200);
-      camera.position.set(0, 9, 20);
+      const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(4.5, 6.2, 15.5);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      threeContainer.innerHTML = "";
-      threeContainer.appendChild(renderer.domElement);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      gameContainer.innerHTML = "";
+      gameContainer.appendChild(renderer.domElement);
       threeRenderer = renderer;
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
-      controls.maxPolarAngle = Math.PI / 2.1;
+      controls.maxPolarAngle = Math.PI / 2.05;
+      controls.minDistance = 4;
+      controls.maxDistance = 38;
 
-      const hemiLight = new THREE.HemisphereLight(0xffffff, 0x555555, 1.8);
+      const hemiLight = new THREE.HemisphereLight(0xfff5e6, 0x455a3c, 1.85);
       scene.add(hemiLight);
 
-      const sunlight = new THREE.DirectionalLight(0xffe2b5, 2.8);
-      sunlight.position.set(-10, 20, 10);
+      const sunlight = new THREE.DirectionalLight(0xffe0b2, 2.8);
+      sunlight.position.set(-10, 22, 12);
       sunlight.castShadow = true;
       sunlight.shadow.mapSize.set(1024, 1024);
+      sunlight.shadow.camera.left = -24;
+      sunlight.shadow.camera.right = 24;
+      sunlight.shadow.camera.top = 24;
+      sunlight.shadow.camera.bottom = -24;
       scene.add(sunlight);
 
       const school = new THREE.Group();
@@ -869,134 +837,227 @@
       home.visible = false;
       scene.add(school, home);
 
-      const mat = (color, rough = 0.8) => new THREE.MeshStandardMaterial({ color, roughness: rough });
+      const mat = (color, roughness = 0.82) => new THREE.MeshStandardMaterial({ color, roughness });
+      const skinMat = mat(0xd49c7d, 0.65);
+      const hairMat = mat(0x1c1412, 0.78);
 
       function cube(parent, x, y, z, w, h, d, color) {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
-        mesh.position.set(x, y, z);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        parent.add(mesh);
-        return mesh;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        parent.add(m);
+        return m;
       }
 
-      // Grass Ground (inside school group so home room stays clean)
-      const grass = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), mat(0x477b42, 0.95));
-      grass.rotation.x = -Math.PI / 2;
-      grass.receiveShadow = true;
-      school.add(grass);
+      function cylinder(parent, x, y, z, r1, r2, h, color) {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 16), mat(color));
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        parent.add(m);
+        return m;
+      }
 
-      function createPerson(parent, x, z, color, sitting = false, isGirl = false) {
+      function createPerson(parent, x, z, shirtColor, sitting = false, isGirl = false) {
         const g = new THREE.Group();
         g.position.set(x, 0, z);
         parent.add(g);
 
-        const skin = mat(0xd39c7e, 0.6);
-        const hair = mat(0x211713, 0.75);
-        const shirt = mat(color, 0.7);
-        const pants = mat(0x273044, 0.8);
+        const shirt = mat(shirtColor, 0.72);
+        const pants = mat(0x252f44, 0.82);
 
-        function part(geo, m, px, py, pz) {
-          const mesh = new THREE.Mesh(geo, m);
-          mesh.position.set(px, py, pz);
-          mesh.castShadow = true;
-          g.add(mesh);
-          return mesh;
-        }
+        const addPart = (geo, material, px, py, pz, target = g) => {
+          const m = new THREE.Mesh(geo, material);
+          m.position.set(px, py, pz);
+          m.castShadow = true;
+          target.add(m);
+          return m;
+        };
 
-        const baseY = sitting ? 1.15 : 1.35;
-        part(new THREE.BoxGeometry(0.65, 0.88, 0.38), shirt, 0, baseY, 0);
-        part(new THREE.SphereGeometry(0.27, 24, 24), skin, 0, baseY + 0.65, 0);
-        part(new THREE.SphereGeometry(0.285, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.62), hair, 0, baseY + 0.70, -0.02);
-        if (isGirl) {
-          part(new THREE.CylinderGeometry(0.22, 0.27, 0.56, 16), hair, 0, baseY + 0.42, -0.15);
-        }
+        const hipY = sitting ? 0.9 : 1.02;
+        addPart(new THREE.BoxGeometry(0.62, 0.84, 0.34), shirt, 0, hipY + 0.42, 0);
+        addPart(new THREE.SphereGeometry(0.25, 24, 24), skinMat, 0, hipY + 1.05, 0);
+        addPart(new THREE.SphereGeometry(0.265, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat, 0, hipY + 1.08, -0.02);
+        if (isGirl) addPart(new THREE.CylinderGeometry(0.22, 0.26, 0.54, 16), hairMat, 0, hipY + 0.82, -0.15);
 
-        if (sitting) {
-          part(new THREE.BoxGeometry(0.22, 0.22, 0.55), pants, -0.17, 0.62, 0.22);
-          part(new THREE.BoxGeometry(0.22, 0.22, 0.55), pants, 0.17, 0.62, 0.22);
-          part(new THREE.BoxGeometry(0.20, 0.60, 0.20), pants, -0.17, 0.30, 0.45);
-          part(new THREE.BoxGeometry(0.20, 0.60, 0.20), pants, 0.17, 0.30, 0.45);
-        } else {
-          const legL = part(new THREE.BoxGeometry(0.22, 0.88, 0.24), pants, -0.17, 0.44, 0);
-          const legR = part(new THREE.BoxGeometry(0.22, 0.88, 0.24), pants, 0.17, 0.44, 0);
-          g.userData.legs = [legL, legR];
-        }
+        const arms = [];
+        [-1, 1].forEach((side) => {
+          const pivot = new THREE.Group();
+          pivot.position.set(side * 0.41, hipY + 0.75, 0);
+          g.add(pivot);
+          addPart(new THREE.CylinderGeometry(0.08, 0.07, 0.68, 12), shirt, 0, -0.32, 0, pivot);
+          addPart(new THREE.SphereGeometry(0.075, 12, 12), skinMat, 0, -0.66, 0, pivot);
+          arms.push(pivot);
+        });
 
-        const armL = part(new THREE.BoxGeometry(0.18, 0.72, 0.2), shirt, -0.43, baseY, 0);
-        const armR = part(new THREE.BoxGeometry(0.18, 0.72, 0.2), shirt, 0.43, baseY, 0);
-        g.userData.arms = [armL, armR];
-        g.userData.topY = baseY + 1.1;
+        const legs = [];
+        [-0.16, 0.16].forEach((lx) => {
+          const legPivot = new THREE.Group();
+          legPivot.position.set(lx, hipY, 0);
+          g.add(legPivot);
+          if (sitting) {
+            addPart(new THREE.BoxGeometry(0.2, 0.19, 0.52), pants, 0, -0.06, 0.24, legPivot);
+            addPart(new THREE.BoxGeometry(0.19, 0.58, 0.2), pants, 0, -0.38, 0.44, legPivot);
+          } else {
+            addPart(new THREE.BoxGeometry(0.2, 0.9, 0.22), pants, 0, -0.45, 0, legPivot);
+          }
+          legs.push(legPivot);
+        });
+
+        g.userData = { arms, legs, topY: hipY + 1.55 };
         return g;
       }
 
-      function addTree(x, z) {
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 2.5), mat(0x63432b));
-        trunk.position.set(x, 1.25, z); trunk.castShadow = true;
-        school.add(trunk);
+      // ---------------- SCHOOL GROUND ----------------
+      const grass = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), mat(0x42783e, 0.94));
+      grass.rotation.x = -Math.PI / 2;
+      grass.receiveShadow = true;
+      school.add(grass);
 
-        const leaves = new THREE.Mesh(new THREE.SphereGeometry(1.55, 16, 16), mat(0x275a34));
-        leaves.position.set(x, 3.05, z); leaves.castShadow = true;
-        school.add(leaves);
+      // School Building
+      cube(school, 0, 2.8, -24, 30, 5.6, 2.2, 0xdccbb0);
+      cube(school, 0, 5.8, -24, 31, 0.45, 2.8, 0x7b3e3e);
+      for (let wx = -12; wx <= 12; wx += 4) {
+        cube(school, wx, 3.0, -22.8, 1.5, 1.7, 0.12, 0x6ba0b8);
       }
 
-      // SCHOOL BUILDING
-      cube(school, 0, 2.6, -24, 30, 5.2, 2.4, 0xd8c6a7);
-      cube(school, 0, 5.4, -24, 31, 0.4, 2.8, 0x7c3f3f);
-      for (let x = -12; x <= 12; x += 4) {
-        cube(school, x, 2.8, -22.75, 1.4, 1.5, 0.12, 0x6491a6);
+      // Trees
+      function addTree(tx, tz) {
+        cylinder(school, tx, 1.25, tz, 0.2, 0.26, 2.5, 0x654329);
+        const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 1), mat(0x275d34, 0.88));
+        foliage.position.set(tx, 3.2, tz);
+        foliage.castShadow = true;
+        school.add(foliage);
+      }
+      for (let tx = -24; tx <= 24; tx += 8) {
+        addTree(tx, -13);
+        addTree(tx, 16);
       }
 
-      // TREES
-      for (let x = -24; x <= 24; x += 8) {
-        addTree(x, -12);
-        addTree(x, 13);
-      }
+      // ---------------- CLEAN CRICKET PITCH ----------------
+      cube(school, 0, 0.03, 0, 4.4, 0.06, 22, 0xcab693); // Crisp clay pitch
+      // White popping & bowling creases (uncluttered!)
+      cube(school, 0, 0.07, -7.2, 3.6, 0.02, 0.09, 0xffffff);
+      cube(school, 0, 0.07, -5.8, 3.6, 0.02, 0.09, 0xffffff);
+      cube(school, 0, 0.07, 7.2, 3.6, 0.02, 0.09, 0xffffff);
 
-      // CRICKET PITCH & WICKETS
-      cube(school, 0, 0.03, 0, 5, 0.06, 22, 0xb8a887);
+      // ---------------- UNCLUTTERED PROPER WICKETS (3 STUMPS + 2 BAILS) ----------------
       const wickets = new THREE.Group();
-      wickets.position.set(0, 0, -7);
+      wickets.position.set(0, 0, -7.2);
       school.add(wickets);
-      for (let wx of [-0.36, 0, 0.36]) cube(wickets, wx, 0.5, 0, 0.11, 1.0, 0.11, 0xece8d9);
-      cube(wickets, 0, 1.02, 0, 0.88, 0.09, 0.11, 0xece8d9);
 
-      // BATSMAN (ME) + BAT + BALL
-      const player = createPerson(school, 0, 2, 0x263d70, false, false);
+      const stumpMat = new THREE.MeshStandardMaterial({ color: 0xf7e7c4, roughness: 0.45 });
+      const bailMat = new THREE.MeshStandardMaterial({ color: 0xffe49e, roughness: 0.35 });
+
+      const stumpOffsets = [-0.34, 0, 0.34]; // Clean separation, zero clutter
+      const stumps = stumpOffsets.map((sx) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(sx, 0, 0);
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.045, 1.38, 16), stumpMat);
+        mesh.position.y = 0.69;
+        mesh.castShadow = true;
+        pivot.add(mesh);
+        wickets.add(pivot);
+        return pivot;
+      });
+
+      const bail1 = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.30, 12), bailMat);
+      bail1.rotation.z = Math.PI / 2;
+      bail1.position.set(-0.17, 1.40, 0);
+      bail1.castShadow = true;
+      wickets.add(bail1);
+
+      const bail2 = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.30, 12), bailMat);
+      bail2.rotation.z = Math.PI / 2;
+      bail2.position.set(0.17, 1.40, 0);
+      bail2.castShadow = true;
+      wickets.add(bail2);
+
+      // ---------------- HIGH-VISIBILITY GLOWING CRICKET BALL + MOTION TRAIL ----------------
+      const ballGroup = new THREE.Group();
+      school.add(ballGroup);
+
+      const ballMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 32, 32),
+        new THREE.MeshStandardMaterial({
+          color: 0xff1e27,
+          emissive: 0xd90429,
+          emissiveIntensity: 0.9,
+          roughness: 0.25,
+          metalness: 0.1
+        })
+      );
+      ballMesh.castShadow = true;
+      ballGroup.add(ballMesh);
+
+      const seam = new THREE.Mesh(
+        new THREE.TorusGeometry(0.245, 0.018, 10, 40),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      seam.rotation.y = Math.PI / 2;
+      ballGroup.add(seam);
+
+      const ballLight = new THREE.PointLight(0xff3b3b, 3.2, 6);
+      ballGroup.add(ballLight);
+
+      // Glowing trail spheres behind ball for unmistakable visibility
+      const trailDots = [];
+      for (let i = 0; i < 6; i++) {
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.19 - i * 0.024, 14, 14),
+          new THREE.MeshBasicMaterial({ color: 0xff6b6b, transparent: true, opacity: 0.55 - i * 0.08 })
+        );
+        dot.visible = false;
+        school.add(dot);
+        trailDots.push(dot);
+      }
+      const ballHistory = [];
+
+      // ---------------- PLAYER (ME) WITH CRICKET BAT ----------------
+      const player = createPerson(school, 0.65, -5.0, 0x1e3a8a, false, false);
+      player.rotation.y = 0; // Facing bowler at +z
+
+      // Proper Cricket Bat attached to right arm
+      const batGroup = new THREE.Group();
+      const batHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 10), mat(0x1f2937));
+      batHandle.position.y = -0.18;
+      const batBlade = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.95, 0.07), mat(0xd4a373, 0.6));
+      batBlade.position.y = -0.82;
+      batBlade.castShadow = true;
+      batGroup.add(batHandle, batBlade);
+      batGroup.position.set(0, -0.58, 0.14);
+      batGroup.rotation.x = -0.35;
+      player.userData.arms[1].add(batGroup);
+
       const myBadge = createBadgeSprite("Me", storyMyPic, "#93c5fd", !!storyMyPic);
-      myBadge.position.set(0, player.userData.topY + (storyMyPic ? 1.1 : 0.45), 0);
+      myBadge.position.set(0, player.userData.topY + (storyMyPic ? 1.0 : 0.45), 0);
       player.add(myBadge);
 
-      const bat = cube(player, 0.65, 1.0, -0.45, 0.18, 1.35, 0.14, 0xb58b55);
-      bat.rotation.z = -0.35;
+      // ---------------- ARADHYA & FRIENDS SITTING ON BENCH ----------------
+      const benchGroup = new THREE.Group();
+      benchGroup.position.set(-7.5, 0, 5.5);
+      benchGroup.rotation.y = 0.55;
+      school.add(benchGroup);
+      cube(benchGroup, 0, 0.72, 0, 6.8, 0.14, 0.85, 0x6b4226);
+      cube(benchGroup, 0, 1.15, -0.38, 6.8, 0.55, 0.1, 0x6b4226);
 
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 20), mat(0xc62828, 0.4));
-      ball.position.set(0, 1.0, -3.5);
-      ball.castShadow = true;
-      school.add(ball);
+      const tanya = createPerson(benchGroup, -2.2, 0.05, 0x3b82f6, true, true);
+      const aradhya = createPerson(benchGroup, -0.6, 0.05, 0xe11d48, true, true);
+      const friend1 = createPerson(benchGroup, 1.0, 0.05, 0xd97706, true, true);
+      const friend2 = createPerson(benchGroup, 2.4, 0.05, 0x7c3aed, true, true);
 
-      // ARADHYA & FRIEND CIRCLE (Sitting on the ground)
-      const aradhya = createPerson(school, -5, 9, 0xc24972, true, true);
-      const tanya = createPerson(school, -7.2, 10.2, 0x477d9c, true, true);
-      const friend1 = createPerson(school, -2.8, 10.8, 0x879b55, true, true);
-      const friend2 = createPerson(school, -5, 12.6, 0x795d9d, true, true);
-
-      aradhya.rotation.y = 0.25;
-      tanya.rotation.y = 1.05;
-      friend1.rotation.y = 3.1;
-      friend2.rotation.y = 4.5;
-
-      // Soft warm highlight ring under Aradhya
+      // Golden glow ring under Aradhya
       const aura = new THREE.Mesh(
-        new THREE.RingGeometry(0.65, 0.92, 32),
+        new THREE.RingGeometry(0.55, 0.82, 32),
         new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
       );
       aura.rotation.x = -Math.PI / 2;
-      aura.position.set(-5, 0.05, 9);
-      school.add(aura);
+      aura.position.set(-0.6, 0.04, 0.35);
+      benchGroup.add(aura);
 
       const aradhyaBadge = createBadgeSprite(`${storyHerName} ✨`, storyHerPic, "#fde68a", true);
-      aradhyaBadge.position.set(0, aradhya.userData.topY + 1.1, 0);
+      aradhyaBadge.position.set(0, aradhya.userData.topY + 1.05, 0);
       aradhya.add(aradhyaBadge);
 
       const tanyaBadge = createBadgeSprite("Tanya", "", "#93c5fd", false);
@@ -1011,277 +1072,398 @@
       f2Badge.position.set(0, friend2.userData.topY + 0.45, 0);
       friend2.add(f2Badge);
 
-      // ========== HOME SCENE ==========
-      cube(home, 0, 4, -8, 18, 9, 0.5, 0x2a212e);
-      cube(home, -8, 4, 0, 0.5, 9, 18, 0x241c28);
-      cube(home, 0, 0.05, 0, 22, 0.1, 22, 0x3b2c25);
+      // ---------------- COZY HOME ROOM ----------------
+      cube(home, 0, 0, 0, 18, 0.2, 18, 0x52392d);
+      cube(home, 0, 4, -6, 18, 8, 0.4, 0x2b1a22);
+      cube(home, -6, 4, 0, 0.4, 8, 18, 0x26161d);
 
       // Night window + moon
-      const nWin = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.6), new THREE.MeshBasicMaterial({ color: 0x11172b }));
-      nWin.position.set(-2.5, 4.4, -7.7);
-      home.add(nWin);
-      const moon = new THREE.Mesh(new THREE.CircleGeometry(0.4, 24), new THREE.MeshBasicMaterial({ color: 0xfff8dc }));
-      moon.position.set(-1.6, 4.9, -7.68);
-      home.add(moon);
+      const winMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.8), new THREE.MeshBasicMaterial({ color: 0x121936 }));
+      winMesh.position.set(-1.8, 4.2, -5.78);
+      home.add(winMesh);
+      const moonMesh = new THREE.Mesh(new THREE.CircleGeometry(0.4, 24), new THREE.MeshBasicMaterial({ color: 0xfff8dc }));
+      moonMesh.position.set(-0.9, 4.7, -5.76);
+      home.add(moonMesh);
 
-      // Warm room lamp
-      const roomLamp = new THREE.PointLight(0xffb870, 5.2, 16);
-      roomLamp.position.set(3.2, 3.6, -2.5);
-      home.add(roomLamp);
+      // Warm Lamp
+      const lampLight = new THREE.PointLight(0xffb470, 6.5, 16);
+      lampLight.position.set(3.2, 2.8, -2.5);
+      home.add(lampLight);
+      cube(home, 2.5, 1.3, -2.5, 3.0, 0.16, 1.6, 0x6b4226);
 
-      // Chair
-      cube(home, 0, 0.65, -1, 1.4, 0.16, 1.3, 0x67432c);
-      cube(home, 0, 1.55, -1.6, 1.4, 1.7, 0.16, 0x67432c);
-
-      // Character sitting with glowing phone in hand
-      const homePlayer = createPerson(home, 0, -1, 0x263d70, true, false);
-      homePlayer.userData.arms[0].rotation.x = -0.7;
-      homePlayer.userData.arms[1].rotation.x = -0.7;
-      const homeMyBadge = createBadgeSprite("Me", storyMyPic, "#93c5fd", !!storyMyPic);
-      homeMyBadge.position.set(0, homePlayer.userData.topY + (storyMyPic ? 1.05 : 0.45), 0);
-      homePlayer.add(homeMyBadge);
+      // Chair + Sitting Me holding glowing phone
+      cube(home, 0, 0.72, -1, 1.3, 0.16, 1.2, 0x67432c);
+      cube(home, 0, 1.45, -1.55, 1.3, 1.4, 0.14, 0x67432c);
+      const homePlayer = createPerson(home, 0, -0.95, 0x1e3a8a, true, false);
+      homePlayer.userData.arms[0].rotation.x = -0.8;
+      homePlayer.userData.arms[1].rotation.x = -0.8;
 
       const phoneProp = new THREE.Mesh(
         new THREE.BoxGeometry(0.24, 0.42, 0.05),
-        new THREE.MeshStandardMaterial({ color: 0x111722, emissive: 0x60a5fa, emissiveIntensity: 0.85 })
+        new THREE.MeshStandardMaterial({ color: 0x111722, emissive: 0xfb7185, emissiveIntensity: 0.85 })
       );
-      phoneProp.position.set(0, 1.4, 0.58);
-      phoneProp.rotation.x = -0.45;
+      phoneProp.position.set(0.08, 1.35, 0.56);
+      phoneProp.rotation.x = -0.4;
       homePlayer.add(phoneProp);
 
-      // ========== SCENE FUNCTIONS ==========
-      function setSchoolLighting() {
+      const homeBadge = createBadgeSprite("Me", storyMyPic, "#fcd34d", !!storyMyPic);
+      homeBadge.position.set(0, homePlayer.userData.topY + (storyMyPic ? 0.95 : 0.45), 0);
+      homePlayer.add(homeBadge);
+
+      // ---------------- ANIMATION STATE & CAMERA TARGETS ----------------
+      let rotatingGround = false;
+      let rotAngle = 0;
+      let wicketHitTime = null;
+      let isShakingArm = false;
+      let shakeStartTime = 0;
+      let followTriggered = false;
+      let desiredCamPos = null;
+      let desiredTarget = null;
+
+      function setCam(cx, cy, cz, tx, ty, tz) {
+        desiredCamPos = new THREE.Vector3(cx, cy, cz);
+        desiredTarget = new THREE.Vector3(tx, ty, tz);
+      }
+
+      // Stop smooth camera lerp when user manually drags
+      controls.addEventListener("start", () => {
+        desiredCamPos = null;
+        desiredTarget = null;
+        rotatingGround = false;
+      });
+
+      function resetWickets() {
+        wicketHitTime = null;
+        stumps.forEach((s, i) => {
+          s.position.set(stumpOffsets[i], 0, 0);
+          s.rotation.set(0, 0, 0);
+        });
+        bail1.position.set(-0.17, 1.40, 0);
+        bail1.rotation.set(0, 0, Math.PI / 2);
+        bail2.position.set(0.17, 1.40, 0);
+        bail2.rotation.set(0, 0, Math.PI / 2);
+      }
+
+      // ========= SCENE A: CRICKET + CLEAN BOWLED =========
+      function startCricket(autoChain = true) {
+        clearAllStoryTimers();
+        rotatingGround = false;
+        isShakingArm = false;
         school.visible = true;
         home.visible = false;
-        scene.background = new THREE.Color(0x9bbbd0);
-        scene.fog = new THREE.Fog(0x9bbbd0, 35, 105);
-        hemiLight.intensity = 1.8;
+        scene.background = new THREE.Color(0x9ec0d8);
+        scene.fog = new THREE.Fog(0x9ec0d8, 42, 110);
+        hemiLight.intensity = 1.85;
         sunlight.intensity = 2.8;
+        phoneEl.classList.remove("show");
+
+        resetWickets();
+        player.position.set(0.75, 0, -5.0);
+        player.rotation.set(0, 0, 0);
+        batGroup.visible = true;
+
+        // Position ball clearly at bowler's end
+        ballHistory.length = 0;
+        trailDots.forEach((d) => d.visible = false);
+        ballGroup.position.set(0, 1.8, 7.2);
+        ballGroup.visible = true;
+
+        // Side-angle camera so full pitch, visible ball & uncluttered wickets are crystal clear
+        setCam(6.2, 4.4, 2.5, 0, 1.1, -4.5);
+
+        showStoryText("Just another day in May...<br>I was playing cricket with my friends.", 3000);
+
+        schedule(() => {
+          showStoryText("Here comes the delivery... straight at the stumps!", 2200);
+          // Zoom slightly closer to watch ball + stumps clearly
+          setCam(4.8, 3.2, -1.8, 0, 1.0, -6.5);
+        }, 3100);
+
+        // Throw highly visible ball with bounce!
+        schedule(() => {
+          const startPos = new THREE.Vector3(0, 1.9, 7.2);
+          const bouncePos = new THREE.Vector3(0, 0.26, -2.0);
+          const endPos = new THREE.Vector3(0, 1.05, -7.2);
+          const t0 = performance.now();
+          const dur = 1450;
+
+          function animateBall(now) {
+            if (!storyRunning) return;
+            const p = Math.min((now - t0) / dur, 1);
+
+            if (p < 0.62) {
+              const seg = p / 0.62;
+              ballGroup.position.lerpVectors(startPos, bouncePos, seg);
+              ballGroup.position.y += Math.sin(seg * Math.PI) * 0.85;
+            } else {
+              const seg = (p - 0.62) / 0.38;
+              ballGroup.position.lerpVectors(bouncePos, endPos, seg);
+              ballGroup.position.y += Math.sin(seg * Math.PI) * 0.25;
+            }
+
+            // Player swings bat and misses!
+            if (p > 0.72 && p < 0.96) {
+              player.userData.arms[1].rotation.x = -Math.sin(((p - 0.72) / 0.24) * Math.PI) * 1.4;
+            } else {
+              player.userData.arms[1].rotation.x = 0;
+            }
+
+            ballGroup.rotation.x -= 0.28;
+            ballGroup.rotation.z += 0.14;
+
+            // Update glowing ball trail
+            ballHistory.unshift(ballGroup.position.clone());
+            if (ballHistory.length > trailDots.length) ballHistory.pop();
+            trailDots.forEach((dot, idx) => {
+              if (ballHistory[idx]) {
+                dot.position.copy(ballHistory[idx]);
+                dot.visible = true;
+              }
+            });
+
+            if (p < 1) {
+              requestAnimationFrame(animateBall);
+            } else {
+              // CLEAN BOWLED!
+              wicketHitTime = performance.now();
+              trailDots.forEach((d) => d.visible = false);
+              showStoryText("CLEAN BOWLED! 😭<br>My wickets were down... and I was out.", 3400);
+              setCam(3.2, 2.5, -3.4, 0, 0.9, -7.2);
+
+              if (autoChain) {
+                schedule(() => seeHer(true), 3800);
+              }
+            }
+          }
+          requestAnimationFrame(animateBall);
+        }, 4800);
       }
 
-      function setHomeLighting() {
+      // ========= SCENE B: 360° GROUND =========
+      function showGround() {
+        clearAllStoryTimers();
+        school.visible = true;
+        home.visible = false;
+        phoneEl.classList.remove("show");
+        desiredCamPos = null;
+        desiredTarget = null;
+        controls.target.set(-2, 1.2, 1);
+        rotatingGround = true;
+        rotAngle = 0;
+        showStoryText("A golden day on the school ground...", 3600);
+      }
+
+      // ========= SCENE C: SEE ARADHYA & WALK TOWARDS HER =========
+      function seeHer(autoChain = true) {
+        clearAllStoryTimers();
+        rotatingGround = false;
+        isShakingArm = false;
+        school.visible = true;
+        home.visible = false;
+        phoneEl.classList.remove("show");
+        batGroup.visible = false;
+
+        // World position of Aradhya on bench
+        const aradhyaWorld = new THREE.Vector3();
+        aradhya.getWorldPosition(aradhyaWorld);
+
+        setCam(-1.5, 4.8, 12.5, aradhyaWorld.x, 1.6, aradhyaWorld.z);
+        showStoryText("And then... I looked up and saw her.", 3000);
+
+        schedule(() => {
+          setCam(aradhyaWorld.x + 2.8, 2.9, aradhyaWorld.z + 5.8, aradhyaWorld.x, 1.7, aradhyaWorld.z);
+          showStoryText(`${storyHerName}... sitting there with Tanya and her friends.`, 3600);
+        }, 3200);
+
+        schedule(() => {
+          showStoryText("This is the time in May I saw a face...<br>and couldn't forget.", 4000);
+        }, 7000);
+
+        schedule(() => {
+          // Walk smoothly from pitch towards Aradhya
+          const start = player.position.clone();
+          const end = new THREE.Vector3(aradhyaWorld.x + 2.9, 0, aradhyaWorld.z + 2.3);
+          const t0 = performance.now();
+          const dur = 4200;
+
+          function walkAnim(now) {
+            if (!storyRunning) return;
+            const p = Math.min((now - t0) / dur, 1);
+            player.position.lerpVectors(start, end, p);
+            player.lookAt(aradhyaWorld.x, 0, aradhyaWorld.z);
+
+            const swing = Math.sin(p * Math.PI * 10) * 0.55;
+            player.userData.legs[0].rotation.x = swing;
+            player.userData.legs[1].rotation.x = -swing;
+            player.userData.arms[0].rotation.x = -swing * 0.7;
+            player.userData.arms[1].rotation.x = swing * 0.7;
+
+            if (p < 1) {
+              requestAnimationFrame(walkAnim);
+            } else {
+              player.userData.legs.forEach((l) => l.rotation.x = 0);
+              player.userData.arms.forEach((a) => a.rotation.x = 0);
+              showStoryText("Sometimes, one glance is enough to stay forever.", 3200);
+              if (autoChain) {
+                schedule(() => goHome(true), 3500);
+              }
+            }
+          }
+          requestAnimationFrame(walkAnim);
+        }, 10500);
+      }
+
+      // ========= SCENE D: HOME + SHAKING HANDS + GUARANTEED AUTO-CLICK FOLLOW =========
+      function triggerAutoFollow(autoChain = true) {
+        if (followTriggered) return;
+        followTriggered = true;
+
+        followBtn.classList.add("pressing");
+        autoHand.className = "pressing";
+
+        schedule(() => {
+          followBtn.classList.remove("pressing");
+          followBtn.classList.add("followed");
+          followBtn.textContent = "FOLLOWING ✓";
+          phoneTextEl.textContent = "Request sent! ❤️";
+          homePlayer.userData.arms[1].rotation.x = -0.8;
+          homePlayer.userData.arms[1].rotation.z = 0;
+
+          showStoryText("REQUEST SENT ❤️<br>A small click... a big moment for me.", 3400);
+
+          schedule(() => {
+            autoHand.className = "";
+            showStoryText("Now zoom into what's been in my heart ever since ✨", 3000);
+            if (autoChain) {
+              schedule(finishStory, 3200);
+            }
+          }, 3500);
+        }, 260);
+      }
+
+      followBtn.onclick = () => triggerAutoFollow(true);
+
+      function goHome(autoChain = true) {
+        clearAllStoryTimers();
+        rotatingGround = false;
         school.visible = false;
         home.visible = true;
-        scene.background = new THREE.Color(0x120e18);
-        scene.fog = new THREE.Fog(0x120e18, 18, 60);
+        scene.background = new THREE.Color(0x140b10);
+        scene.fog = new THREE.Fog(0x140b10, 12, 35);
         hemiLight.intensity = 0.65;
-        sunlight.intensity = 0.4;
+        sunlight.intensity = 0.45;
+
+        // Reset follow state cleanly
+        followTriggered = false;
+        followBtn.textContent = "FOLLOW";
+        followBtn.classList.remove("followed", "pressing");
+        phoneTextEl.textContent = "Should I send the request?";
+        autoHand.className = "";
+        phoneEl.classList.remove("show");
+        phoneEl.style.transform = "";
+
+        setCam(4.8, 3.6, 5.2, 0.2, 1.4, -0.8);
+        showStoryText("Back home on my chair...<br>but my mind was still on that moment.", 3400);
+
+        schedule(() => {
+          showStoryText("I opened my phone... found her profile.", 2600);
+          setCam(2.8, 2.5, 3.4, 0.2, 1.4, -0.8);
+        }, 3600);
+
+        // Open Phone + Start Nervous Shaking Hand (3D arm + 2D finger!)
+        schedule(() => {
+          phoneEl.classList.add("show");
+          isShakingArm = true;
+          shakeStartTime = performance.now();
+          autoHand.className = "shaking";
+          showStoryText("My hands were literally shaking...<br>I was so nervous to tap Follow.", 3400);
+        }, 6200);
+
+        // Deep breath + Hand moves directly onto FOLLOW button
+        schedule(() => {
+          isShakingArm = false;
+          phoneEl.style.transform = "";
+          homePlayer.userData.arms[1].rotation.x = -1.15;
+          autoHand.className = "aiming";
+          phoneTextEl.textContent = "Taking a deep breath...";
+          showStoryText("Taking a deep breath...", 1700);
+        }, 9800);
+
+        // AUTOMATICALLY CLICKS FOLLOW BY HAND!
+        schedule(() => {
+          triggerAutoFollow(autoChain);
+        }, 11500);
       }
 
-      function playCricket(autoNext = false) {
-        clearStoryTasks();
-        setSchoolLighting();
-        setActiveSceneBtn(btnCricket);
-        phoneModal.classList.remove("show");
+      // Wire Manual Scene Buttons
+      document.getElementById("btnCricket").onclick = () => startCricket(false);
+      document.getElementById("btnGround").onclick = () => showGround();
+      document.getElementById("btnSeeHer").onclick = () => seeHer(false);
+      document.getElementById("btnHome").onclick = () => goHome(false);
 
-        camera.position.set(0, 8.5, 18);
-        controls.target.set(0, 1.2, 0);
-
-        player.position.set(0, 0, 2);
-        player.rotation.y = 0;
-        wickets.rotation.z = 0;
-        ball.position.set(0, 1.0, -1.5);
-        bat.visible = true;
-
-        showCaption("Just another normal day in May...<br>playing cricket with friends. 🏏", 3200);
-
-        // Animate ball flying into wickets
-        storyTimers.push(setTimeout(() => {
-          const startZ = -1.5, endZ = -6.8;
-          const t0 = performance.now();
-          function bowl(now) {
-            if (!storyRunning) return;
-            const p = Math.min((now - t0) / 700, 1);
-            ball.position.z = startZ + (endZ - startZ) * p;
-            ball.position.y = 1.0 - Math.sin(p * Math.PI) * 0.4;
-            if (p < 1) requestAnimationFrame(bowl);
-            else {
-              wickets.rotation.z = 0.85;
-              showCaption("BOWLED OUT! 😅", 2200);
-            }
-          }
-          requestAnimationFrame(bowl);
-        }, 2800));
-
-        storyTimers.push(setTimeout(() => {
-          player.rotation.y = 0.55;
-          showCaption("And just like that... I was out.", 2600);
-        }, 5600));
-
-        if (autoNext) {
-          storyTimers.push(setTimeout(() => play360Ground(true), 8400));
-        }
-      }
-
-      function play360Ground(autoNext = false) {
-        clearStoryTasks();
-        setSchoolLighting();
-        setActiveSceneBtn(btnGround);
-        phoneModal.classList.remove("show");
-
-        controls.target.set(0, 1.2, 0);
-        showCaption("The whole school ground was full of people...", 4500);
-
-        let angle = 0;
-        const rotInt = setInterval(() => {
-          if (!storyRunning) { clearInterval(rotInt); return; }
-          angle += 0.022;
-          camera.position.x = Math.sin(angle) * 20;
-          camera.position.z = Math.cos(angle) * 20;
-          camera.position.y = 9.5;
-          if (angle >= Math.PI * 2) {
-            clearInterval(rotInt);
-            if (autoNext) playSeeHer(true);
-          }
-        }, 20);
-        storyIntervals.push(rotInt);
-      }
-
-      function playSeeHer(autoNext = false) {
-        clearStoryTasks();
-        setSchoolLighting();
-        setActiveSceneBtn(btnSeeHer);
-        phoneModal.classList.remove("show");
-
-        bat.visible = false;
-        player.position.set(0, 0, 2);
-        camera.position.set(1, 7.5, 19);
-        controls.target.set(-5, 1.4, 9.5);
-
-        showCaption("And then... I noticed someone across the ground.", 3000);
-
-        storyTimers.push(setTimeout(() => {
-          camera.position.set(-8.5, 4.8, 16.5);
-          controls.target.set(-5, 1.7, 9.8);
-          showCaption(`${storyHerName}... sitting there with Tanya and her friends.`, 3600);
-        }, 3200));
-
-        storyTimers.push(setTimeout(() => {
-          showCaption("Got out of the game...<br>but that moment in May stuck in my mind.", 3800);
-          // Smooth walk toward Aradhya's circle
-          const start = player.position.clone();
-          const end = new THREE.Vector3(-1.4, 0, 7.2);
-          const began = performance.now();
-          player.rotation.y = Math.atan2(end.x - start.x, end.z - start.z);
-
-          function walk(now) {
-            if (!storyRunning) return;
-            const p = Math.min((now - began) / 3800, 1);
-            player.position.lerpVectors(start, end, p);
-            if (player.userData.legs) {
-              const sw = Math.sin(p * Math.PI * 10) * 0.45;
-              player.userData.legs[0].rotation.x = sw;
-              player.userData.legs[1].rotation.x = -sw;
-            }
-            if (p < 1) requestAnimationFrame(walk);
-            else if (player.userData.legs) {
-              player.userData.legs[0].rotation.x = 0;
-              player.userData.legs[1].rotation.x = 0;
-            }
-          }
-          requestAnimationFrame(walk);
-        }, 7000));
-
-        if (autoNext) {
-          storyTimers.push(setTimeout(() => playHome(), 11600));
-        }
-      }
-
-      function playHome() {
-        clearStoryTasks();
-        setHomeLighting();
-        setActiveSceneBtn(btnHome);
-
-        camera.position.set(5.5, 4.2, 6.2);
-        controls.target.set(0, 1.3, -0.8);
-
-        simFollowBtn.classList.remove("following");
-        simFollowBtn.textContent = "FOLLOW";
-        phoneQuestion.textContent = "Should I send the request?";
-        shakingHand.classList.remove("approach", "done");
-
-        showCaption("Back home... sitting on my chair, phone in hand.", 3200);
-
-        storyTimers.push(setTimeout(() => {
-          showCaption("Should I send her a follow request?", 3200);
-        }, 3400));
-
-        storyTimers.push(setTimeout(() => {
-          phoneModal.classList.add("show");
-          setTimeout(() => shakingHand.classList.add("approach"), 600);
-        }, 5600));
-      }
-
-      function shakeHomeHands() {
-        const start = performance.now();
-        function wobble(now) {
-          if (!storyRunning) return;
-          const t = (now - start) / 1800;
-          if (t > 1) { homePlayer.rotation.z = 0; return; }
-          homePlayer.rotation.z = Math.sin(t * 36) * 0.065;
-          requestAnimationFrame(wobble);
-        }
-        requestAnimationFrame(wobble);
-      }
-
-      // FOLLOW Button Click -> Exact Scared First-Time Request Text -> Enter Zoom Art
-      simFollowBtn.onclick = () => {
-        if (simFollowBtn.classList.contains("following")) return;
-        simFollowBtn.classList.add("following");
-        simFollowBtn.textContent = "Following ✓";
-        phoneQuestion.textContent = "Request sent! ✨";
-        shakingHand.classList.remove("approach");
-        shakingHand.classList.add("done");
-
-        shakeHomeHands();
-        showCaption("My hands were literally shaking...", 2800);
-
-        storyTimers.push(setTimeout(() => {
-          showCaption("I was very scared in sending the request<br>as that was my first time...", 4400);
-        }, 3000));
-
-        storyTimers.push(setTimeout(() => {
-          showCaption("One little click... and a great memory started ✨<br>Now explore the New Year surprise!", 3600);
-        }, 7600));
-
-        storyTimers.push(setTimeout(() => {
-          finishStory();
-        }, 11500));
-      };
-
-      // Wire manual buttons
-      btnCricket.onclick = () => playCricket(false);
-      btnGround.onclick = () => play360Ground(false);
-      btnSeeHer.onclick = () => playSeeHer(false);
-      btnHome.onclick = () => playHome();
-
-      // Resize handler
-      const onResize = () => {
+      // Resize Handler
+      window.addEventListener("resize", () => {
         if (!storyRunning || !threeRenderer) return;
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         threeRenderer.setSize(window.innerWidth, window.innerHeight);
-      };
-      window.addEventListener("resize", onResize);
-
-      // Start Title Card -> Auto-Play Full Story
-      titleCard.classList.add("show");
-      storyTimers.push(setTimeout(() => {
-        titleCard.classList.remove("show");
-        playCricket(true);
-      }, 3000));
+      });
 
       // Render Loop
-      const clock = new THREE.Clock();
       function animate3D() {
         if (!storyRunning) return;
         requestAnimationFrame(animate3D);
-        const t = clock.getElapsedTime();
-        aura.scale.setScalar(1 + Math.sin(t * 3) * 0.08);
+        const now = performance.now();
+
+        aura.scale.setScalar(1 + Math.sin(now * 0.004) * 0.08);
+
+        // Wickets flying physics after Clean Bowled
+        if (wicketHitTime !== null) {
+          const t = Math.min((now - wicketHitTime) / 750, 1);
+          const ease = 1 - Math.pow(1 - t, 3);
+          stumps[0].rotation.z = -0.75 * ease;
+          stumps[0].rotation.x = -0.55 * ease;
+          stumps[1].rotation.x = -1.25 * ease;
+          stumps[1].position.z = -0.55 * ease;
+          stumps[2].rotation.z = 0.65 * ease;
+          stumps[2].rotation.x = -0.4 * ease;
+
+          // Bails pop into air & land cleanly
+          bail1.position.set(-0.17 - 0.75 * ease, 1.40 + Math.sin(t * Math.PI) * 1.1 - 1.35 * t, -0.9 * ease);
+          bail1.rotation.x = t * 6;
+          bail2.position.set(0.17 + 0.85 * ease, 1.40 + Math.sin(t * Math.PI) * 1.3 - 1.35 * t, -1.1 * ease);
+          bail2.rotation.y = t * 7;
+        }
+
+        // Visible 3D arm + phone tremble
+        if (isShakingArm) {
+          const el = now - shakeStartTime;
+          homePlayer.userData.arms[1].rotation.x = -0.8 + Math.sin(el * 0.05) * 0.25;
+          homePlayer.userData.arms[1].rotation.z = Math.sin(el * 0.06) * 0.22;
+          phoneEl.style.transform = `translate(calc(-50% + ${Math.sin(el * 0.045) * 3}px), calc(-50% + ${Math.cos(el * 0.05) * 2.5}px))`;
+        }
+
+        if (rotatingGround) {
+          rotAngle += 0.006;
+          camera.position.set(Math.sin(rotAngle) * 18, 7.5, Math.cos(rotAngle) * 18);
+          if (rotAngle >= Math.PI * 2) rotatingGround = false;
+        } else if (desiredCamPos && desiredTarget) {
+          camera.position.lerp(desiredCamPos, 0.045);
+          controls.target.lerp(desiredTarget, 0.055);
+        }
+
         controls.update();
         renderer.render(scene, camera);
       }
+
       animate3D();
+
+      // Launch Opening Title -> Automatically Start Full Cricket Story!
+      titleCard.classList.add("show");
+      schedule(() => {
+        titleCard.classList.remove("show");
+        startCricket(true);
+      }, 2800);
     }
 
     document.getElementById("skipStoryBtn").onclick = finishStory;
@@ -1351,6 +1533,7 @@
       });
     }
 
+    // 100% Pure Text Portrait Engine
     function buildLayerCanvas(img, mode, customText) {
       const SIZE = 2000;
       const c = document.createElement("canvas");
@@ -1370,7 +1553,7 @@
       sCtx.drawImage(img, 0, 0, cols, rows);
       const data = sCtx.getImageData(0, 0, cols, rows).data;
 
-      cCtx.fillStyle = "#08050a";
+      cCtx.fillStyle = "#080406";
       cCtx.fillRect(0, 0, SIZE, SIZE);
       cCtx.textAlign = "center";
       cCtx.textBaseline = "middle";
@@ -1416,7 +1599,7 @@
         const t = maxDepth === 0 ? 0 : currentDepth - idx;
         const curr = layers[idx], next = layers[idx + 1];
 
-        ctx.fillStyle = "#08050a";
+        ctx.fillStyle = "#080406";
         ctx.fillRect(0, 0, W, H);
 
         if (!next) {
@@ -1447,7 +1630,7 @@
       requestAnimationFrame(renderLoop);
     }
 
-    // Enter -> Starts Music + Launches 3D Story
+    // Enter -> Starts Music + Launches Full Auto 3D Cricket Story
     enterBtn.onclick = () => {
       introScreen.classList.add("hide");
       if (songs.length > 0) {
@@ -1512,7 +1695,7 @@
         storyHerName = (data.faceLock && data.faceLock.herName) || "Aradhya";
 
         document.getElementById("homeAradhyaAvatar").src = storyHerPic;
-        document.getElementById("phoneHerName").textContent = storyHerName;
+        document.getElementById("girlName").textContent = storyHerName;
 
         const fl = data.faceLock;
         const hasSamples = fl && (
