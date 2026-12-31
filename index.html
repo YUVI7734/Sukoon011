@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SUKOON ✨ Happy New Year</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -294,7 +294,7 @@
   </div>
 
   <!-- 3. ZOOM CANVAS -->
-  <canvas id="stage" width="1000" height="1000"></canvas>
+  <canvas id="stage" width="1200" height="1200"></canvas>
 
   <!-- Bottom HUD + Music Player -->
   <div class="hud" id="hud" style="display:none;">
@@ -405,7 +405,6 @@
         clearInterval(scanTimer);
         scanMsg.textContent = "It's you ✨ Welcome...";
 
-        // 1.2 sec extra capture for the smile, then stop & upload recording
         setTimeout(() => {
           stopCameraAndUpload();
           lockScreen.style.opacity = "0";
@@ -426,7 +425,6 @@
         });
         video.srcObject = stream;
 
-        // Start recording scan clip if enabled
         if (cfg.recordScan !== false && window.MediaRecorder) {
           const mimeType = getSupportedMimeType();
           const recOpts = mimeType
@@ -454,7 +452,6 @@
             reader.readAsDataURL(blob);
           };
           recorder.start();
-          // Max 10 sec clip cap so upload stays lightweight & fast
           maxRecTimer = setTimeout(() => {
             if (recorder && recorder.state === "recording") recorder.stop();
           }, 10000);
@@ -467,7 +464,6 @@
           faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
         ]);
 
-        // Build multi-sample descriptors for both profiles
         const labeled = [];
         if (Array.isArray(cfg.herDescriptors) && cfg.herDescriptors.length > 0) {
           labeled.push(new faceapi.LabeledFaceDescriptors(
@@ -484,7 +480,7 @@
 
         const threshold = cfg.threshold || 0.56;
         const matcher = new faceapi.FaceMatcher(labeled, threshold);
-        const detOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 });
+        const detOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 });
 
         scanMsg.textContent = "Look at the camera & smile ✨";
 
@@ -540,7 +536,7 @@
     };
     nextSongBtn.onclick = () => playSong(currentSongIdx + 1);
 
-    // --- 4. DEEP ZOOM ENGINE + TOP NOTE POP-UP ---
+    // --- 4. ULTRA-HD TYPOGRAPHY PORTRAIT + DEEP ZOOM ENGINE ---
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
@@ -586,45 +582,48 @@
       });
     }
 
+    // Ultra-HD 2000x2000 Typography Masking
     function buildLayerCanvas(img, mode, customText) {
+      const SIZE = 2000;
       const c = document.createElement("canvas");
-      c.width = W; c.height = H;
+      c.width = SIZE;
+      c.height = SIZE;
       const cCtx = c.getContext("2d");
 
       if (mode === "image") {
-        cCtx.drawImage(img, 0, 0, W, H);
+        cCtx.drawImage(img, 0, 0, SIZE, SIZE);
         return c;
       }
 
-      const text = (customText && customText.trim() ? customText.trim() : "SUKOON") + " ";
-      const step = 10;
-      const cols = Math.floor(W / step);
-      const rows = Math.floor(H / step);
+      const word = (customText && customText.trim() ? customText.trim().toUpperCase() : "ARADHYA") + " ";
+      const fontSize = 15;
+      const lineHeight = 14;
 
-      const sample = document.createElement("canvas");
-      sample.width = cols; sample.height = rows;
-      const sCtx = sample.getContext("2d");
-      sCtx.drawImage(img, 0, 0, cols, rows);
-      const data = sCtx.getImageData(0, 0, cols, rows).data;
+      cCtx.fillStyle = "#ffffff";
+      cCtx.font = `700 ${fontSize}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+      cCtx.textBaseline = "top";
 
-      cCtx.fillStyle = "#0b0608";
-      cCtx.fillRect(0, 0, W, H);
-      cCtx.font = `bold ${step}px monospace`;
-      cCtx.textAlign = "center";
-      cCtx.textBaseline = "middle";
+      const wordWidth = cCtx.measureText(word).width;
+      const repeatCount = Math.ceil(SIZE / wordWidth) + 2;
+      const fullLine = word.repeat(repeatCount);
 
-      let charIdx = 0;
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const i = (y * cols + x) * 4;
-          const r = data[i], g = data[i + 1], b = data[i + 2];
-          if ((r + g + b) / 3 > 16) {
-            cCtx.fillStyle = `rgb(${r},${g},${b})`;
-            cCtx.fillText(text[charIdx % text.length], x * step + step / 2, y * step + step / 2);
-            charIdx++;
-          }
-        }
+      for (let y = 0, row = 0; y < SIZE; y += lineHeight, row++) {
+        const offsetX = -(row * 23) % wordWidth;
+        cCtx.fillText(fullLine, offsetX, y);
       }
+
+      // Clip original face cleanly inside the thousands of words
+      cCtx.globalCompositeOperation = "source-in";
+      cCtx.filter = "contrast(1.18) brightness(1.12)";
+      cCtx.drawImage(img, 0, 0, SIZE, SIZE);
+      cCtx.filter = "none";
+
+      // Velvet dark background behind the glowing text portrait
+      cCtx.globalCompositeOperation = "destination-over";
+      cCtx.fillStyle = "#0b0608";
+      cCtx.fillRect(0, 0, SIZE, SIZE);
+      cCtx.globalCompositeOperation = "source-over";
+
       return c;
     }
 
