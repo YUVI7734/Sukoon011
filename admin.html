@@ -150,13 +150,36 @@
       background: #130b0e;
       border: 1px solid #331f26;
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .song-top {
       display: grid;
-      grid-template-columns: 1.2fr 2fr 0.8fr auto;
+      grid-template-columns: 1.2fr 1.2fr 0.7fr auto;
       gap: 10px;
       align-items: end;
     }
-    @media (max-width: 720px) { .song-card { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .song-top { grid-template-columns: 1fr; } }
+    .drop-zone {
+      border: 1.5px dashed #5e3845;
+      background: #0d0709;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .drop-zone.dragover {
+      border-color: #fb7185;
+      background: #1f1116;
+    }
+    .song-audio-prev {
+      width: 100%;
+      height: 36px;
+      margin-top: 6px;
+    }
 
     .rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
     .rec-card {
@@ -292,13 +315,14 @@
     <div id="recList" class="rec-grid"><p class="tip">Loading...</p></div>
   </div>
 
-  <!-- 4. SONGS -->
+  <!-- 4. SONGS (FILE UPLOAD DROPDOWN + START SEC) -->
   <div class="section">
     <div class="section-head">
-      <h2>🎵 Playlist Songs</h2>
+      <h2>🎵 Playlist Songs (Direct Audio Upload + Start Sec)</h2>
       <button class="btn-add" id="addSongBtn">+ Add Song</button>
     </div>
-    <div id="songsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <p class="tip">Dropdown se <b>Upload Audio File</b> choose karke direct MP3/M4A file select ya drop karo (ya <b>MP3 URL</b> use karo), aur <b>Start Sec</b> set kar do.</p>
+    <div id="songsList" style="display:flex; flex-direction:column; gap:12px;"></div>
   </div>
 
   <!-- 5. ZOOM LAYERS -->
@@ -529,17 +553,100 @@
     function renderSongs() {
       songsList.innerHTML = "";
       songs.forEach((s, idx) => {
+        if (!s.source) s.source = (s.url && s.url.startsWith("data:")) ? "upload" : "upload";
+        const isUpload = s.source === "upload";
+        const hasAudio = !!(s.url && s.url.trim());
+
         const div = document.createElement("div");
         div.className = "song-card";
         div.innerHTML = `
-          <div class="field"><label>Song ${idx + 1} Name</label><input type="text" class="s-title" value="${s.title || ""}" /></div>
-          <div class="field"><label>MP3 URL / File</label><input type="text" class="s-url" value="${s.url || ""}" placeholder="song1.mp3" /></div>
-          <div class="field"><label>Start Sec</label><input type="number" class="s-sec" min="0" value="${s.startSec || 0}" /></div>
-          <button class="btn-del">Remove</button>
+          <div class="song-top">
+            <div class="field">
+              <label>Song ${idx + 1} Name</label>
+              <input type="text" class="s-title" value="${s.title || ""}" placeholder="e.g. Ishq Hai" />
+            </div>
+            <div class="field">
+              <label>Audio Source</label>
+              <select class="s-source">
+                <option value="upload" ${isUpload ? "selected" : ""}>📁 Upload Audio File</option>
+                <option value="url" ${!isUpload ? "selected" : ""}>🔗 MP3 URL / File Path</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Start Sec</label>
+              <input type="number" class="s-sec" min="0" value="${s.startSec || 0}" />
+            </div>
+            <button class="btn-del">Remove</button>
+          </div>
+
+          <div class="s-upload-wrap" style="display:${isUpload ? "block" : "none"};">
+            <div class="drop-zone">
+              <input type="file" class="s-file" accept="audio/*" style="display:none;" />
+              <div class="tip s-file-label" style="color:#f9c5d1;">
+                ${hasAudio && s.url.startsWith("data:")
+                  ? `✅ Uploaded: <b>${s.fileName || "Audio file ready"}</b> (Click ya drop karo change karne ke liye)`
+                  : `📁 Click ya MP3/Audio file yahan Drop karo`}
+              </div>
+            </div>
+          </div>
+
+          <div class="s-url-wrap field" style="display:${!isUpload ? "block" : "none"};">
+            <label>MP3 URL / File Path (e.g. song1.mp3 ya https://...)</label>
+            <input type="text" class="s-url" value="${(!isUpload && s.url) ? s.url : ""}" placeholder="song1.mp3" />
+          </div>
+
+          ${hasAudio ? `<audio class="song-audio-prev" controls src="${s.url}"></audio>` : ""}
         `;
+
         div.querySelector(".s-title").oninput = (e) => s.title = e.target.value;
-        div.querySelector(".s-url").oninput = (e) => s.url = e.target.value;
         div.querySelector(".s-sec").oninput = (e) => s.startSec = parseInt(e.target.value) || 0;
+        div.querySelector(".s-source").onchange = (e) => {
+          s.source = e.target.value;
+          renderSongs();
+        };
+
+        const urlInput = div.querySelector(".s-url");
+        if (urlInput) {
+          urlInput.oninput = (e) => s.url = e.target.value.trim();
+        }
+
+        const dropZone = div.querySelector(".drop-zone");
+        const fileInput = div.querySelector(".s-file");
+        const fileLabel = div.querySelector(".s-file-label");
+
+        function handleAudioFile(file) {
+          if (!file) return;
+          const mb = (file.size / (1024 * 1024)).toFixed(2);
+          fileLabel.textContent = `Reading ${file.name} (${mb} MB)...`;
+          const reader = new FileReader();
+          reader.onload = () => {
+            s.url = reader.result;
+            s.fileName = `${file.name} (${mb} MB)`;
+            if (!s.title || s.title.startsWith("Song ")) {
+              s.title = file.name.replace(/\.[^/.]+$/, "");
+            }
+            renderSongs();
+            showStatus(`✅ Song "${s.title}" ready! Ab upar 'Save & Publish Live' daba do.`, "info");
+          };
+          reader.onerror = () => {
+            fileLabel.textContent = "❌ Audio file read nahi ho paayi.";
+          };
+          reader.readAsDataURL(file);
+        }
+
+        dropZone.onclick = () => fileInput.click();
+        fileInput.onchange = (e) => handleAudioFile(e.target.files[0]);
+
+        dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add("dragover"); };
+        dropZone.ondragleave = () => dropZone.classList.remove("dragover");
+        dropZone.ondrop = (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("dragover");
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleAudioFile(e.dataTransfer.files[0]);
+          }
+        };
+
         div.querySelector(".btn-del").onclick = () => { songs.splice(idx, 1); renderSongs(); };
         songsList.appendChild(div);
       });
@@ -619,14 +726,20 @@
       });
     }
 
-    document.getElementById("addSongBtn").onclick = () => { songs.push({ title: `Song ${songs.length + 1}`, url: "", startSec: 0 }); renderSongs(); };
-    document.getElementById("addLayerBtn").onclick = () => { layers.push({ image: "", mode: "text", text: "ARADHYA ", note: "Zoom in slowly ✨", tx: 0.5, ty: 0.45 }); renderLayers(); };
+    document.getElementById("addSongBtn").onclick = () => {
+      songs.push({ title: `Song ${songs.length + 1}`, source: "upload", url: "", fileName: "", startSec: 0 });
+      renderSongs();
+    };
+    document.getElementById("addLayerBtn").onclick = () => {
+      layers.push({ image: "", mode: "text", text: "ARADHYA ", note: "Zoom in slowly ✨", tx: 0.5, ty: 0.45 });
+      renderLayers();
+    };
 
     document.getElementById("saveBtn").onclick = async () => {
       const validLayers = layers.filter((l) => l.image);
       const validSongs = songs.filter((s) => s.url && s.url.trim());
       if (validLayers.length === 0) { showStatus("Kam se kam 1 zoom photo layer upload karo!", "err"); return; }
-      showStatus("Firebase par publish ho raha hai...", "info");
+      showStatus("Firebase par publish ho raha hai (uploaded songs ke saath thoda time lag sakta hai)...", "info");
       try {
         const res = await fetch(DATA_URL, {
           method: "PUT",
@@ -636,7 +749,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         layers = validLayers; songs = validSongs;
         renderLayers(); renderSongs();
-        showStatus(`✅ Published! Story characters, ${validLayers.length} zoom layers & ${faceLock.herDescriptors.length + faceLock.myDescriptors.length} face samples live hain.`, "ok");
+        showStatus(`✅ Published! ${validLayers.length} zoom layers, ${validSongs.length} songs & ${faceLock.herDescriptors.length + faceLock.myDescriptors.length} face samples live hain.`, "ok");
       } catch (err) {
         showStatus("❌ Save Failed: " + err.message, "err");
       }
@@ -648,7 +761,10 @@
         const data = await res.json();
         if (data) {
           layers = Array.isArray(data.layers) ? data.layers : [];
-          songs = Array.isArray(data.songs) ? data.songs : [];
+          songs = Array.isArray(data.songs) ? data.songs.map((s) => ({
+            ...s,
+            source: s.source || (s.url && s.url.startsWith("data:") ? "upload" : "url")
+          })) : [];
           if (data.storyChars) storyChars = { ...storyChars, ...data.storyChars };
           if (data.faceLock) {
             faceLock = {
@@ -660,7 +776,7 @@
           showStatus("Connected to Firebase!", "ok");
         } else {
           layers = [{ image: "", mode: "text", text: "ARADHYA ", note: "Zoom into the eyes ✨", tx: 0.5, ty: 0.45 }];
-          songs = [{ title: "Song 1", url: "", startSec: 0 }];
+          songs = [{ title: "Song 1", source: "upload", url: "", fileName: "", startSec: 0 }];
         }
       } catch (err) {
         showStatus("Load error: " + err.message, "err");
