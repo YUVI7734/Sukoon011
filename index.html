@@ -328,7 +328,6 @@
       color: #fde68a;
     }
 
-    /* Animated Shaking Hand that Physically Clicks Follow */
     #autoHand {
       position: absolute;
       bottom: -44px;
@@ -559,7 +558,105 @@
     }
     animateHearts();
 
-    // --- 2. FACE LOCK + SCAN RECORDING ---
+    // --- 2. CONTINUOUS AUDIO ENGINE (STARTS RIGHT AFTER FACE SCAN -> PLAYS TILL LAST) ---
+    const bgAudio = document.getElementById("bgAudio");
+    const songTitleEl = document.getElementById("songTitle");
+    const muteBtn = document.getElementById("muteBtn");
+    const nextSongBtn = document.getElementById("nextSongBtn");
+    const musicRow = document.getElementById("musicRow");
+
+    let songs = [];
+    let currentSongIdx = 0;
+    let musicStarted = false;
+    let pendingAutoPlay = false;
+    let userPaused = false;
+
+    function playSong(index) {
+      if (songs.length === 0) return;
+      currentSongIdx = index % songs.length;
+      const s = songs[currentSongIdx];
+      songTitleEl.textContent = s.title || `Song ${currentSongIdx + 1}`;
+      musicRow.style.display = "flex";
+      bgAudio.src = s.url;
+
+      const startAt = Number(s.startSec) || 0;
+      let seeked = false;
+
+      const startPlayback = () => {
+        if (!seeked && startAt > 0) {
+          try { bgAudio.currentTime = startAt; } catch (e) {}
+          seeked = true;
+        }
+        const p = bgAudio.play();
+        if (p !== undefined) {
+          p.then(() => {
+            pendingAutoPlay = false;
+            muteBtn.textContent = "Pause";
+          }).catch(() => {
+            pendingAutoPlay = true;
+            muteBtn.textContent = "Play";
+          });
+        }
+      };
+
+      bgAudio.onloadedmetadata = startPlayback;
+      bgAudio.load();
+    }
+
+    function startMusicAfterScan() {
+      if (songs.length === 0) return;
+      if (!musicStarted) {
+        musicStarted = true;
+        userPaused = false;
+        playSong(0);
+      } else if (bgAudio.paused && !userPaused) {
+        bgAudio.play().then(() => {
+          pendingAutoPlay = false;
+          muteBtn.textContent = "Pause";
+        }).catch(() => {
+          pendingAutoPlay = true;
+        });
+      }
+    }
+
+    // Fallback unlock if mobile browser paused autoplay right after async face scan
+    function resumeIfBlocked() {
+      if (pendingAutoPlay && !userPaused && songs.length > 0) {
+        const s = songs[currentSongIdx];
+        const startAt = Number(s.startSec) || 0;
+        if (startAt > 0 && bgAudio.currentTime < startAt) {
+          try { bgAudio.currentTime = startAt; } catch (e) {}
+        }
+        bgAudio.play().then(() => {
+          pendingAutoPlay = false;
+          muteBtn.textContent = "Pause";
+        }).catch(() => {});
+      }
+    }
+    window.addEventListener("pointerdown", resumeIfBlocked, { passive: true });
+    window.addEventListener("click", resumeIfBlocked, { passive: true });
+
+    bgAudio.addEventListener("ended", () => {
+      if (songs.length > 0) playSong(currentSongIdx + 1);
+    });
+
+    muteBtn.onclick = () => {
+      if (bgAudio.paused) {
+        userPaused = false;
+        bgAudio.play().catch(() => {});
+        muteBtn.textContent = "Pause";
+      } else {
+        userPaused = true;
+        bgAudio.pause();
+        muteBtn.textContent = "Play";
+      }
+    };
+    nextSongBtn.onclick = () => {
+      userPaused = false;
+      playSong(currentSongIdx + 1);
+    };
+
+    // --- 3. FACE LOCK + SCAN RECORDING ---
     function getSupportedMimeType() {
       for (const t of ["video/webm;codecs=vp8", "video/webm", "video/mp4"]) {
         if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
@@ -588,6 +685,10 @@
         unlocked = true; matchedLabel = who;
         clearInterval(scanTimer);
         scanMsg.textContent = "It's you ✨ Welcome...";
+
+        // Start song immediately after face scan unlocks and keep playing till end
+        startMusicAfterScan();
+
         setTimeout(() => {
           stopAndUpload();
           lockScreen.style.opacity = "0";
@@ -656,7 +757,7 @@
       }
     }
 
-    // --- 3. ENHANCED 3D CRICKET + MAY TO REMEMBER SIMULATION ---
+    // --- 4. ENHANCED 3D CRICKET + MAY TO REMEMBER SIMULATION ---
     const storyOverlay = document.getElementById("storyOverlay");
     const gameContainer = document.getElementById("game");
     const titleCard = document.getElementById("titleCard");
@@ -787,7 +888,6 @@
       hCanvas.style.opacity = "0.14";
       storyRunning = true;
 
-      // Reset Phone UI
       phoneEl.classList.remove("show");
       phoneEl.style.transform = "";
       followBtn.textContent = "FOLLOW";
@@ -795,7 +895,6 @@
       phoneTextEl.textContent = "Should I send the request?";
       autoHand.className = "";
 
-      // ---------------- THREE.JS SETUP ----------------
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x9ec0d8);
       scene.fog = new THREE.Fog(0x9ec0d8, 42, 110);
@@ -909,20 +1008,18 @@
         return g;
       }
 
-      // ---------------- SCHOOL GROUND ----------------
+      // School Ground
       const grass = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), mat(0x42783e, 0.94));
       grass.rotation.x = -Math.PI / 2;
       grass.receiveShadow = true;
       school.add(grass);
 
-      // School Building
       cube(school, 0, 2.8, -24, 30, 5.6, 2.2, 0xdccbb0);
       cube(school, 0, 5.8, -24, 31, 0.45, 2.8, 0x7b3e3e);
       for (let wx = -12; wx <= 12; wx += 4) {
         cube(school, wx, 3.0, -22.8, 1.5, 1.7, 0.12, 0x6ba0b8);
       }
 
-      // Trees
       function addTree(tx, tz) {
         cylinder(school, tx, 1.25, tz, 0.2, 0.26, 2.5, 0x654329);
         const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 1), mat(0x275d34, 0.88));
@@ -935,14 +1032,13 @@
         addTree(tx, 16);
       }
 
-      // ---------------- CLEAN CRICKET PITCH ----------------
-      cube(school, 0, 0.03, 0, 4.4, 0.06, 22, 0xcab693); // Crisp clay pitch
-      // White popping & bowling creases (uncluttered!)
+      // Clean Cricket Pitch
+      cube(school, 0, 0.03, 0, 4.4, 0.06, 22, 0xcab693);
       cube(school, 0, 0.07, -7.2, 3.6, 0.02, 0.09, 0xffffff);
       cube(school, 0, 0.07, -5.8, 3.6, 0.02, 0.09, 0xffffff);
       cube(school, 0, 0.07, 7.2, 3.6, 0.02, 0.09, 0xffffff);
 
-      // ---------------- UNCLUTTERED PROPER WICKETS (3 STUMPS + 2 BAILS) ----------------
+      // Clean Uncluttered Wickets
       const wickets = new THREE.Group();
       wickets.position.set(0, 0, -7.2);
       school.add(wickets);
@@ -950,7 +1046,7 @@
       const stumpMat = new THREE.MeshStandardMaterial({ color: 0xf7e7c4, roughness: 0.45 });
       const bailMat = new THREE.MeshStandardMaterial({ color: 0xffe49e, roughness: 0.35 });
 
-      const stumpOffsets = [-0.34, 0, 0.34]; // Clean separation, zero clutter
+      const stumpOffsets = [-0.34, 0, 0.34];
       const stumps = stumpOffsets.map((sx) => {
         const pivot = new THREE.Group();
         pivot.position.set(sx, 0, 0);
@@ -974,7 +1070,7 @@
       bail2.castShadow = true;
       wickets.add(bail2);
 
-      // ---------------- HIGH-VISIBILITY GLOWING CRICKET BALL + MOTION TRAIL ----------------
+      // High-Visibility Glowing Cricket Ball + Trail
       const ballGroup = new THREE.Group();
       school.add(ballGroup);
 
@@ -1001,7 +1097,6 @@
       const ballLight = new THREE.PointLight(0xff3b3b, 3.2, 6);
       ballGroup.add(ballLight);
 
-      // Glowing trail spheres behind ball for unmistakable visibility
       const trailDots = [];
       for (let i = 0; i < 6; i++) {
         const dot = new THREE.Mesh(
@@ -1014,11 +1109,10 @@
       }
       const ballHistory = [];
 
-      // ---------------- PLAYER (ME) WITH CRICKET BAT ----------------
+      // Player (Me) with Bat
       const player = createPerson(school, 0.65, -5.0, 0x1e3a8a, false, false);
-      player.rotation.y = 0; // Facing bowler at +z
+      player.rotation.y = 0;
 
-      // Proper Cricket Bat attached to right arm
       const batGroup = new THREE.Group();
       const batHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 10), mat(0x1f2937));
       batHandle.position.y = -0.18;
@@ -1034,7 +1128,7 @@
       myBadge.position.set(0, player.userData.topY + (storyMyPic ? 1.0 : 0.45), 0);
       player.add(myBadge);
 
-      // ---------------- ARADHYA & FRIENDS SITTING ON BENCH ----------------
+      // Aradhya & Friends on Bench
       const benchGroup = new THREE.Group();
       benchGroup.position.set(-7.5, 0, 5.5);
       benchGroup.rotation.y = 0.55;
@@ -1047,7 +1141,6 @@
       const friend1 = createPerson(benchGroup, 1.0, 0.05, 0xd97706, true, true);
       const friend2 = createPerson(benchGroup, 2.4, 0.05, 0x7c3aed, true, true);
 
-      // Golden glow ring under Aradhya
       const aura = new THREE.Mesh(
         new THREE.RingGeometry(0.55, 0.82, 32),
         new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
@@ -1072,12 +1165,11 @@
       f2Badge.position.set(0, friend2.userData.topY + 0.45, 0);
       friend2.add(f2Badge);
 
-      // ---------------- COZY HOME ROOM ----------------
+      // Cozy Home Room
       cube(home, 0, 0, 0, 18, 0.2, 18, 0x52392d);
       cube(home, 0, 4, -6, 18, 8, 0.4, 0x2b1a22);
       cube(home, -6, 4, 0, 0.4, 8, 18, 0x26161d);
 
-      // Night window + moon
       const winMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.8), new THREE.MeshBasicMaterial({ color: 0x121936 }));
       winMesh.position.set(-1.8, 4.2, -5.78);
       home.add(winMesh);
@@ -1085,13 +1177,11 @@
       moonMesh.position.set(-0.9, 4.7, -5.76);
       home.add(moonMesh);
 
-      // Warm Lamp
       const lampLight = new THREE.PointLight(0xffb470, 6.5, 16);
       lampLight.position.set(3.2, 2.8, -2.5);
       home.add(lampLight);
       cube(home, 2.5, 1.3, -2.5, 3.0, 0.16, 1.6, 0x6b4226);
 
-      // Chair + Sitting Me holding glowing phone
       cube(home, 0, 0.72, -1, 1.3, 0.16, 1.2, 0x67432c);
       cube(home, 0, 1.45, -1.55, 1.3, 1.4, 0.14, 0x67432c);
       const homePlayer = createPerson(home, 0, -0.95, 0x1e3a8a, true, false);
@@ -1110,7 +1200,6 @@
       homeBadge.position.set(0, homePlayer.userData.topY + (storyMyPic ? 0.95 : 0.45), 0);
       homePlayer.add(homeBadge);
 
-      // ---------------- ANIMATION STATE & CAMERA TARGETS ----------------
       let rotatingGround = false;
       let rotAngle = 0;
       let wicketHitTime = null;
@@ -1125,7 +1214,6 @@
         desiredTarget = new THREE.Vector3(tx, ty, tz);
       }
 
-      // Stop smooth camera lerp when user manually drags
       controls.addEventListener("start", () => {
         desiredCamPos = null;
         desiredTarget = null;
@@ -1144,7 +1232,6 @@
         bail2.rotation.set(0, 0, Math.PI / 2);
       }
 
-      // ========= SCENE A: CRICKET + CLEAN BOWLED =========
       function startCricket(autoChain = true) {
         clearAllStoryTimers();
         rotatingGround = false;
@@ -1162,24 +1249,19 @@
         player.rotation.set(0, 0, 0);
         batGroup.visible = true;
 
-        // Position ball clearly at bowler's end
         ballHistory.length = 0;
         trailDots.forEach((d) => d.visible = false);
         ballGroup.position.set(0, 1.8, 7.2);
         ballGroup.visible = true;
 
-        // Side-angle camera so full pitch, visible ball & uncluttered wickets are crystal clear
         setCam(6.2, 4.4, 2.5, 0, 1.1, -4.5);
-
         showStoryText("Just another day in May...<br>I was playing cricket with my friends.", 3000);
 
         schedule(() => {
           showStoryText("Here comes the delivery... straight at the stumps!", 2200);
-          // Zoom slightly closer to watch ball + stumps clearly
           setCam(4.8, 3.2, -1.8, 0, 1.0, -6.5);
         }, 3100);
 
-        // Throw highly visible ball with bounce!
         schedule(() => {
           const startPos = new THREE.Vector3(0, 1.9, 7.2);
           const bouncePos = new THREE.Vector3(0, 0.26, -2.0);
@@ -1201,7 +1283,6 @@
               ballGroup.position.y += Math.sin(seg * Math.PI) * 0.25;
             }
 
-            // Player swings bat and misses!
             if (p > 0.72 && p < 0.96) {
               player.userData.arms[1].rotation.x = -Math.sin(((p - 0.72) / 0.24) * Math.PI) * 1.4;
             } else {
@@ -1211,7 +1292,6 @@
             ballGroup.rotation.x -= 0.28;
             ballGroup.rotation.z += 0.14;
 
-            // Update glowing ball trail
             ballHistory.unshift(ballGroup.position.clone());
             if (ballHistory.length > trailDots.length) ballHistory.pop();
             trailDots.forEach((dot, idx) => {
@@ -1224,7 +1304,6 @@
             if (p < 1) {
               requestAnimationFrame(animateBall);
             } else {
-              // CLEAN BOWLED!
               wicketHitTime = performance.now();
               trailDots.forEach((d) => d.visible = false);
               showStoryText("CLEAN BOWLED! 😭<br>My wickets were down... and I was out.", 3400);
@@ -1239,7 +1318,6 @@
         }, 4800);
       }
 
-      // ========= SCENE B: 360° GROUND =========
       function showGround() {
         clearAllStoryTimers();
         school.visible = true;
@@ -1253,7 +1331,6 @@
         showStoryText("A golden day on the school ground...", 3600);
       }
 
-      // ========= SCENE C: SEE ARADHYA & WALK TOWARDS HER =========
       function seeHer(autoChain = true) {
         clearAllStoryTimers();
         rotatingGround = false;
@@ -1263,7 +1340,6 @@
         phoneEl.classList.remove("show");
         batGroup.visible = false;
 
-        // World position of Aradhya on bench
         const aradhyaWorld = new THREE.Vector3();
         aradhya.getWorldPosition(aradhyaWorld);
 
@@ -1280,7 +1356,6 @@
         }, 7000);
 
         schedule(() => {
-          // Walk smoothly from pitch towards Aradhya
           const start = player.position.clone();
           const end = new THREE.Vector3(aradhyaWorld.x + 2.9, 0, aradhyaWorld.z + 2.3);
           const t0 = performance.now();
@@ -1313,7 +1388,6 @@
         }, 10500);
       }
 
-      // ========= SCENE D: HOME + SHAKING HANDS + GUARANTEED AUTO-CLICK FOLLOW =========
       function triggerAutoFollow(autoChain = true) {
         if (followTriggered) return;
         followTriggered = true;
@@ -1353,7 +1427,6 @@
         hemiLight.intensity = 0.65;
         sunlight.intensity = 0.45;
 
-        // Reset follow state cleanly
         followTriggered = false;
         followBtn.textContent = "FOLLOW";
         followBtn.classList.remove("followed", "pressing");
@@ -1370,7 +1443,6 @@
           setCam(2.8, 2.5, 3.4, 0.2, 1.4, -0.8);
         }, 3600);
 
-        // Open Phone + Start Nervous Shaking Hand (3D arm + 2D finger!)
         schedule(() => {
           phoneEl.classList.add("show");
           isShakingArm = true;
@@ -1379,7 +1451,6 @@
           showStoryText("My hands were literally shaking...<br>I was so nervous to tap Follow.", 3400);
         }, 6200);
 
-        // Deep breath + Hand moves directly onto FOLLOW button
         schedule(() => {
           isShakingArm = false;
           phoneEl.style.transform = "";
@@ -1389,19 +1460,16 @@
           showStoryText("Taking a deep breath...", 1700);
         }, 9800);
 
-        // AUTOMATICALLY CLICKS FOLLOW BY HAND!
         schedule(() => {
           triggerAutoFollow(autoChain);
         }, 11500);
       }
 
-      // Wire Manual Scene Buttons
       document.getElementById("btnCricket").onclick = () => startCricket(false);
       document.getElementById("btnGround").onclick = () => showGround();
       document.getElementById("btnSeeHer").onclick = () => seeHer(false);
       document.getElementById("btnHome").onclick = () => goHome(false);
 
-      // Resize Handler
       window.addEventListener("resize", () => {
         if (!storyRunning || !threeRenderer) return;
         camera.aspect = window.innerWidth / window.innerHeight;
@@ -1409,7 +1477,6 @@
         threeRenderer.setSize(window.innerWidth, window.innerHeight);
       });
 
-      // Render Loop
       function animate3D() {
         if (!storyRunning) return;
         requestAnimationFrame(animate3D);
@@ -1417,7 +1484,6 @@
 
         aura.scale.setScalar(1 + Math.sin(now * 0.004) * 0.08);
 
-        // Wickets flying physics after Clean Bowled
         if (wicketHitTime !== null) {
           const t = Math.min((now - wicketHitTime) / 750, 1);
           const ease = 1 - Math.pow(1 - t, 3);
@@ -1428,14 +1494,12 @@
           stumps[2].rotation.z = 0.65 * ease;
           stumps[2].rotation.x = -0.4 * ease;
 
-          // Bails pop into air & land cleanly
           bail1.position.set(-0.17 - 0.75 * ease, 1.40 + Math.sin(t * Math.PI) * 1.1 - 1.35 * t, -0.9 * ease);
           bail1.rotation.x = t * 6;
           bail2.position.set(0.17 + 0.85 * ease, 1.40 + Math.sin(t * Math.PI) * 1.3 - 1.35 * t, -1.1 * ease);
           bail2.rotation.y = t * 7;
         }
 
-        // Visible 3D arm + phone tremble
         if (isShakingArm) {
           const el = now - shakeStartTime;
           homePlayer.userData.arms[1].rotation.x = -0.8 + Math.sin(el * 0.05) * 0.25;
@@ -1458,7 +1522,6 @@
 
       animate3D();
 
-      // Launch Opening Title -> Automatically Start Full Cricket Story!
       titleCard.classList.add("show");
       schedule(() => {
         titleCard.classList.remove("show");
@@ -1468,34 +1531,6 @@
 
     document.getElementById("skipStoryBtn").onclick = finishStory;
     document.getElementById("replayStoryBtn").onclick = start3DStorySimulation;
-
-    // --- 4. AUDIO ENGINE ---
-    const bgAudio = document.getElementById("bgAudio");
-    const songTitleEl = document.getElementById("songTitle");
-    const muteBtn = document.getElementById("muteBtn");
-    const nextSongBtn = document.getElementById("nextSongBtn");
-    const musicRow = document.getElementById("musicRow");
-    let songs = [], currentSongIdx = 0;
-
-    function playSong(index) {
-      if (songs.length === 0) return;
-      currentSongIdx = index % songs.length;
-      const s = songs[currentSongIdx];
-      songTitleEl.textContent = s.title || `Song ${currentSongIdx + 1}`;
-      bgAudio.src = s.url;
-      bgAudio.onloadedmetadata = () => {
-        if (s.startSec && s.startSec > 0) bgAudio.currentTime = s.startSec;
-        bgAudio.play().catch(() => {});
-        muteBtn.textContent = "Pause";
-      };
-      bgAudio.load();
-    }
-    bgAudio.addEventListener("ended", () => playSong(currentSongIdx + 1));
-    muteBtn.onclick = () => {
-      if (bgAudio.paused) { bgAudio.play(); muteBtn.textContent = "Pause"; }
-      else { bgAudio.pause(); muteBtn.textContent = "Play"; }
-    };
-    nextSongBtn.onclick = () => playSong(currentSongIdx + 1);
 
     // --- 5. PURE TEXT TYPOGRAPHY PORTRAIT + DEEP ZOOM ---
     const canvas = document.getElementById("stage");
@@ -1533,7 +1568,6 @@
       });
     }
 
-    // 100% Pure Text Portrait Engine
     function buildLayerCanvas(img, mode, customText) {
       const SIZE = 2000;
       const c = document.createElement("canvas");
@@ -1630,13 +1664,10 @@
       requestAnimationFrame(renderLoop);
     }
 
-    // Enter -> Starts Music + Launches Full Auto 3D Cricket Story
+    // Enter -> Ensures music is playing (without restarting if already started after face scan) & starts 3D story
     enterBtn.onclick = () => {
       introScreen.classList.add("hide");
-      if (songs.length > 0) {
-        musicRow.style.display = "flex";
-        playSong(0);
-      }
+      startMusicAfterScan();
       start3DStorySimulation();
     };
 
