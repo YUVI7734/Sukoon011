@@ -7,11 +7,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <!-- Import map so Three.js + OrbitControls load reliably on all mobile browsers -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at top, #281219 0%, #0d0609 65%, #070305 100%);
-      color: #fdf2f4;
+      background: radial-gradient(circle at top, #1f1422 0%, #0d0810 65%, #070509 100%);
+      color: #fdf6f8;
       height: 100dvh;
       overflow: hidden;
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -21,13 +30,14 @@
       touch-action: none;
     }
 
-    #heartCanvas {
+    /* Mixed Emoji + Aradhya + SUKOON Rain */
+    #rainCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 30;
+      z-index: 35;
       transition: opacity 1.2s ease;
     }
 
@@ -36,7 +46,7 @@
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: radial-gradient(circle at center, #2a121a 0%, #090406 100%);
+      background: radial-gradient(circle at center, #231628 0%, #09060b 100%);
       display: none;
       flex-direction: column;
       justify-content: center;
@@ -52,8 +62,8 @@
       height: 220px;
       border-radius: 50%;
       padding: 5px;
-      background: linear-gradient(135deg, #fb7185, #fde68a, #be123c);
-      box-shadow: 0 0 42px rgba(251, 113, 133, 0.35);
+      background: linear-gradient(135deg, #f59e0b, #fda4af, #8b5cf6);
+      box-shadow: 0 0 42px rgba(251, 182, 198, 0.3);
       overflow: hidden;
     }
     .cam-ring video {
@@ -62,16 +72,16 @@
     }
     .scan-line {
       position: absolute; left: 0; width: 100%; height: 3px;
-      background: linear-gradient(90deg, transparent, #fde68a, #fb7185, transparent);
-      box-shadow: 0 0 12px #fb7185;
+      background: linear-gradient(90deg, transparent, #fde68a, #f9a8d4, transparent);
+      box-shadow: 0 0 12px #fde68a;
       animation: sweep 2.2s ease-in-out infinite;
     }
     @keyframes sweep { 0%, 100% { top: 12%; opacity: 0.4; } 50% { top: 86%; opacity: 1; } }
-    .scan-msg { font-family: 'Cormorant Garamond', serif; font-size: 24px; color: #ffe4ea; min-height: 32px; }
+    .scan-msg { font-family: 'Cormorant Garamond', serif; font-size: 24px; color: #fef3c7; min-height: 32px; }
     .pin-box { display: flex; gap: 8px; margin-top: 6px; }
     .pin-box input {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(251, 182, 198, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(253, 230, 138, 0.35);
       color: #fff; padding: 9px 14px; border-radius: 12px; width: 130px; text-align: center; outline: none;
     }
 
@@ -86,41 +96,43 @@
       align-items: center;
       text-align: center;
       padding: 24px;
-      background: radial-gradient(circle at center, rgba(48, 20, 30, 0.88) 0%, rgba(10, 5, 7, 0.97) 100%);
+      background: radial-gradient(circle at center, rgba(35, 20, 38, 0.86) 0%, rgba(10, 7, 13, 0.96) 100%);
       transition: opacity 1s ease, transform 1s ease;
     }
     #introScreen.hide { opacity: 0; transform: scale(1.06); pointer-events: none; }
-    .ny-tag { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: #f6c4cf; }
+    .ny-tag { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: #fde68a; }
     .sukoon-title {
       font-family: 'Cormorant Garamond', serif;
       font-size: clamp(56px, 15vw, 114px);
       font-weight: 600;
       letter-spacing: 12px;
       margin: 10px 0 8px 12px;
-      background: linear-gradient(135deg, #fff7f8 0%, #f9c5d1 48%, #fcd34d 100%);
+      background: linear-gradient(135deg, #fffdf7 0%, #fde68a 48%, #f9a8d4 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 30px rgba(244, 114, 142, 0.38));
+      filter: drop-shadow(0 0 28px rgba(253, 230, 138, 0.32));
     }
-    .intro-sub { font-size: 14px; color: #dab7bf; max-width: 310px; line-height: 1.6; }
+    .intro-sub { font-size: 14px; color: #e2d5e8; max-width: 320px; line-height: 1.65; }
     #enterBtn {
       margin-top: 32px; padding: 14px 36px; border-radius: 999px;
-      border: 1px solid rgba(251, 182, 198, 0.45);
-      background: linear-gradient(135deg, rgba(225, 29, 72, 0.45), rgba(159, 18, 57, 0.7));
-      color: #fff5f7; font-size: 14px; font-weight: 500; letter-spacing: 1.5px; cursor: pointer;
-      box-shadow: 0 8px 30px rgba(225, 29, 72, 0.35);
+      border: 1px solid rgba(253, 230, 138, 0.5);
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.55), rgba(190, 24, 93, 0.65));
+      color: #fffdf7; font-size: 14px; font-weight: 600; letter-spacing: 1.4px; cursor: pointer;
+      box-shadow: 0 8px 30px rgba(217, 119, 6, 0.28);
+      transition: transform 0.2s ease;
     }
+    #enterBtn:hover { transform: translateY(-2px) scale(1.03); }
     #enterBtn:disabled { opacity: 0.5; cursor: wait; }
 
-    /* 3. 3D CINEMATIC STORY OVERLAY */
+    /* 3. 3D SIMULATION OVERLAY */
     #storyOverlay {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: #0d0609;
+      background: #10131b;
       display: none;
       overflow: hidden;
-      transition: opacity 1.1s ease;
+      transition: opacity 1s ease;
     }
     #threeContainer {
       position: absolute;
@@ -132,47 +144,65 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(circle at center, transparent 48%, rgba(10, 4, 7, 0.72) 100%);
+      background: radial-gradient(circle at center, transparent 52%, rgba(10, 8, 14, 0.62) 100%);
       z-index: 52;
+    }
+    .top-story-tag {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 58;
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #fde68a;
+      background: rgba(16, 13, 22, 0.65);
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 230, 138, 0.28);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
     }
     .skip-btn {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: 14px;
+      right: 14px;
       z-index: 65;
-      background: rgba(20, 10, 15, 0.68);
-      border: 1px solid rgba(251, 182, 198, 0.35);
-      color: #ffe4ea;
-      padding: 7px 15px;
+      background: rgba(18, 14, 24, 0.72);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      color: #fef3c7;
+      padding: 7px 14px;
       border-radius: 999px;
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       backdrop-filter: blur(10px);
     }
 
-    /* Title Card over 3D Scene */
+    /* Title Card */
     #titleCard {
       position: absolute;
       inset: 0;
-      z-index: 58;
+      z-index: 59;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
       padding: 24px;
-      background: rgba(12, 5, 9, 0.78);
+      background: rgba(14, 11, 20, 0.82);
       backdrop-filter: blur(8px);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 1s ease;
+      transition: opacity 0.9s ease;
     }
     #titleCard.show { opacity: 1; }
     .story-heading {
       font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(32px, 8vw, 62px);
+      font-size: clamp(32px, 8vw, 60px);
       font-style: italic;
-      background: linear-gradient(135deg, #fff5f7, #fda4af, #fde68a);
+      background: linear-gradient(135deg, #fffdf7, #fde68a, #f9a8d4);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       max-width: 720px;
@@ -180,55 +210,55 @@
       margin-top: 10px;
     }
 
-    /* Floating Cinematic Story Captions */
+    /* Story Caption */
     #storyCaption {
       position: absolute;
-      top: 10%;
+      top: 11%;
       left: 50%;
-      transform: translateX(-50%) translateY(10px);
+      transform: translateX(-50%) translateY(8px);
       z-index: 56;
       width: min(90vw, 620px);
-      background: rgba(18, 9, 13, 0.72);
+      background: rgba(16, 13, 22, 0.74);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(253, 230, 138, 0.32);
-      padding: 15px 24px;
-      border-radius: 20px;
+      border: 1px solid rgba(253, 230, 138, 0.3);
+      padding: 14px 22px;
+      border-radius: 18px;
       text-align: center;
       font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(20px, 5vw, 29px);
+      font-size: clamp(20px, 5vw, 30px);
       font-style: italic;
-      color: #fff5f7;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.5);
+      color: #fffdf7;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.9s ease, transform 0.9s ease;
+      transition: opacity 0.75s ease, transform 0.75s ease;
     }
     #storyCaption.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Floating Phone Follow UI (Scene 2) */
+    /* Interactive Phone Card (Home Scene) */
     #phoneModal {
       position: absolute;
-      bottom: 8%;
+      bottom: 14%;
       left: 50%;
-      transform: translateX(-50%) translateY(40px) scale(0.92);
-      z-index: 60;
-      width: min(86vw, 300px);
-      background: linear-gradient(180deg, rgba(34, 20, 26, 0.94), rgba(16, 9, 13, 0.97));
+      transform: translateX(-50%) translateY(36px) scale(0.92);
+      z-index: 62;
+      width: min(86vw, 290px);
+      background: linear-gradient(180deg, rgba(24, 29, 42, 0.95), rgba(14, 17, 26, 0.98));
       backdrop-filter: blur(16px);
-      border: 1.5px solid rgba(249, 197, 209, 0.35);
-      border-radius: 30px;
-      padding: 24px 20px 28px;
+      border: 1.5px solid rgba(253, 230, 138, 0.35);
+      border-radius: 28px;
+      padding: 22px 20px 26px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.75), 0 0 38px rgba(225, 29, 72, 0.25);
+      gap: 10px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.75);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #phoneModal.show {
       opacity: 1;
@@ -236,70 +266,112 @@
       transform: translateX(-50%) translateY(0) scale(1);
     }
     .phone-notch {
-      width: 72px; height: 5px; background: rgba(255,255,255,0.2); border-radius: 99px; margin-bottom: 4px;
+      width: 68px; height: 5px; background: rgba(255,255,255,0.18); border-radius: 99px; margin-bottom: 4px;
     }
     .ig-avatar {
-      width: 92px; height: 92px; border-radius: 50%; padding: 3px;
-      background: linear-gradient(135deg, #fb7185, #fde68a, #be123c);
+      width: 88px; height: 88px; border-radius: 50%; padding: 3px;
+      background: linear-gradient(135deg, #fde68a, #f9a8d4, #60a5fa);
     }
     .ig-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #000; }
     .ig-name { font-size: 20px; font-weight: 700; color: #fff; }
-    .ig-sub { font-size: 12px; color: #d6b8c0; margin-top: -6px; }
+    .ig-sub { font-size: 12px; color: #cbd5e1; margin-top: -4px; }
+    .ig-q { font-size: 13px; color: #fde68a; margin-top: 4px; text-align: center; }
+
     .follow-btn {
       width: 100%;
       padding: 12px;
       border-radius: 12px;
       border: none;
-      background: linear-gradient(135deg, #e11d48, #be123c);
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
       color: #fff;
-      font-weight: 600;
-      font-size: 15px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.6px;
       margin-top: 6px;
       cursor: pointer;
       transition: background 0.35s ease, transform 0.15s ease;
+      animation: pulseBtn 1.8s ease-in-out infinite;
     }
-    .follow-btn.clicked { transform: scale(0.93); }
+    .follow-btn:active { transform: scale(0.95); }
     .follow-btn.following {
-      background: #271e22;
-      border: 1px solid rgba(253, 230, 138, 0.5);
+      animation: none;
+      background: #1e293b;
+      border: 1px solid rgba(253, 230, 138, 0.55);
       color: #fde68a;
+    }
+    @keyframes pulseBtn {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
     }
 
     .shaking-hand {
       position: absolute;
-      bottom: -36px;
-      right: 16px;
-      font-size: 46px;
+      bottom: -30px;
+      right: 18px;
+      font-size: 42px;
       opacity: 0;
       pointer-events: none;
-      transition: bottom 1.5s cubic-bezier(0.22, 1, 0.36, 1), right 1.5s ease, opacity 0.6s ease;
-      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
+      transition: bottom 1.2s ease, right 1.2s ease, opacity 0.5s ease;
     }
     .shaking-hand.approach {
-      bottom: 14px;
-      right: 36%;
+      bottom: 12px;
+      right: 34%;
       opacity: 1;
-      animation: nervousShake 0.13s linear infinite;
+      animation: nervousShake 0.12s linear infinite;
     }
-    .shaking-hand.tap {
-      transform: scale(0.86) translateY(-6px);
+    .shaking-hand.done {
+      opacity: 0;
       animation: none;
     }
     @keyframes nervousShake {
       0% { transform: translate(0, 0) rotate(0deg); }
-      25% { transform: translate(-2.8px, 1.8px) rotate(-3.5deg); }
-      50% { transform: translate(2.8px, -1.8px) rotate(3.5deg); }
-      75% { transform: translate(-2.2px, -1.2px) rotate(-2.5deg); }
+      25% { transform: translate(-2.6px, 1.6px) rotate(-3deg); }
+      50% { transform: translate(2.6px, -1.6px) rotate(3deg); }
+      75% { transform: translate(-2px, -1px) rotate(-2deg); }
       100% { transform: translate(0, 0) rotate(0deg); }
     }
 
-    /* 4. MAIN ZOOM STAGE */
+    /* Bottom Scene Switcher Bar (Optional manual jump / replay) */
+    #storyControls {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 64;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: min(96vw, 560px);
+      background: rgba(16, 13, 22, 0.72);
+      backdrop-filter: blur(10px);
+      padding: 8px 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(253, 230, 138, 0.22);
+    }
+    .sc-btn {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(253, 230, 138, 0.28);
+      color: #fef3c7;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sc-btn.active {
+      background: linear-gradient(135deg, #d97706, #be185d);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    /* 4. MAIN PURE TEXT ZOOM STAGE */
     #stage {
       width: min(100vw, 100dvh);
       height: min(100vw, 100dvh);
       display: block;
       border-radius: 16px;
-      box-shadow: 0 0 65px rgba(244, 114, 142, 0.14);
+      box-shadow: 0 0 65px rgba(253, 230, 138, 0.12);
     }
     .note-popup {
       position: fixed;
@@ -307,9 +379,9 @@
       left: 50%;
       transform: translateX(-50%);
       max-width: min(92vw, 490px);
-      background: rgba(34, 17, 23, 0.82);
+      background: rgba(26, 18, 30, 0.84);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(249, 197, 209, 0.28);
+      border: 1px solid rgba(253, 230, 138, 0.3);
       padding: 12px 22px;
       border-radius: 999px;
       text-align: center;
@@ -317,7 +389,7 @@
       transition: opacity 0.4s ease, transform 0.4s ease;
     }
     .note-popup.switching { opacity: 0; transform: translateX(-50%) translateY(-10px); }
-    .note-text { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; color: #ffe4ea; }
+    .note-text { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; color: #fef3c7; }
 
     .hud {
       position: fixed;
@@ -325,9 +397,9 @@
       left: 50%;
       transform: translateX(-50%);
       width: min(92vw, 500px);
-      background: rgba(30, 15, 20, 0.82);
+      background: rgba(24, 17, 28, 0.84);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(249, 197, 209, 0.22);
+      border: 1px solid rgba(253, 230, 138, 0.24);
       padding: 14px 16px;
       border-radius: 20px;
       display: flex;
@@ -336,27 +408,28 @@
       z-index: 15;
     }
     .zoom-row { display: flex; align-items: center; gap: 10px; }
-    input[type="range"] { flex: 1; accent-color: #fb7185; height: 5px; cursor: pointer; }
+    input[type="range"] { flex: 1; accent-color: #f59e0b; height: 5px; cursor: pointer; }
     .music-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      border-top: 1px solid rgba(249, 197, 209, 0.14); padding-top: 10px;
+      border-top: 1px solid rgba(253, 230, 138, 0.14); padding-top: 10px;
     }
-    .song-info { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #f6c4cf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .song-info { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #fde68a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hud-btn {
-      background: rgba(251, 113, 133, 0.2);
-      border: 1px solid rgba(251, 113, 133, 0.35);
-      color: #ffe4ea; padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+      background: rgba(253, 230, 138, 0.15);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      color: #fef3c7; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
-    .hud-btn.primary { background: linear-gradient(135deg, #e11d48, #be123c); border: none; }
+    .hud-btn.primary { background: linear-gradient(135deg, #d97706, #be185d); border: none; color: #fff; }
   </style>
 </head>
 <body>
 
-  <canvas id="heartCanvas"></canvas>
+  <!-- Mixed Emoji + Aradhya + SUKOON Rain -->
+  <canvas id="rainCanvas"></canvas>
 
   <!-- 1. FACE LOCK -->
   <div id="faceLockScreen">
-    <div class="ny-tag">Private New Year Gift</div>
+    <div class="ny-tag">Happy New Year 2027 ✨</div>
     <div class="cam-ring">
       <video id="camVideo" autoplay muted playsinline></video>
       <div class="scan-line"></div>
@@ -370,21 +443,22 @@
 
   <!-- 2. INTRO SCREEN -->
   <div id="introScreen">
-    <div class="ny-tag">Happy New Year 2027</div>
+    <div class="ny-tag">Happy New Year 2027 ✨</div>
     <h1 class="sukoon-title">SUKOON</h1>
-    <p class="intro-sub">A little 3D memory of how unexpectedly I found you.</p>
-    <button id="enterBtn" disabled>Loading magic...</button>
+    <p class="intro-sub">A small throwback to a May memory & a little New Year surprise for a great friend ✨</p>
+    <button id="enterBtn" disabled>Loading surprise...</button>
   </div>
 
-  <!-- 3. 3D STORY SIMULATION -->
+  <!-- 3. 3D SIMULATION OVERLAY -->
   <div id="storyOverlay">
     <div id="threeContainer"></div>
     <div class="story-vignette"></div>
-    <button class="skip-btn" id="skipStoryBtn">Skip ⏭</button>
+    <div class="top-story-tag">A MAY TO REMEMBER ✨</div>
+    <button class="skip-btn" id="skipStoryBtn">Go to Art ⏭</button>
 
     <div id="titleCard">
-      <div class="ny-tag">May • A Memory</div>
-      <div class="story-heading">How unexpectedly I found you...</div>
+      <div class="ny-tag">May • School Ground</div>
+      <div class="story-heading">How unexpectedly I noticed a great friend...</div>
     </div>
 
     <div id="storyCaption"></div>
@@ -393,9 +467,17 @@
       <div class="phone-notch"></div>
       <div class="ig-avatar"><img id="homeAradhyaAvatar" alt="Aradhya" /></div>
       <div class="ig-name" id="phoneHerName">Aradhya</div>
-      <div class="ig-sub">Someone special from May ✨</div>
-      <button class="follow-btn" id="simFollowBtn">Follow</button>
+      <div class="ig-sub">A familiar face from May ✨</div>
+      <div class="ig-q" id="phoneQuestion">Should I send the request?</div>
+      <button class="follow-btn" id="simFollowBtn">FOLLOW</button>
       <div class="shaking-hand" id="shakingHand">👆🏻</div>
+    </div>
+
+    <div id="storyControls">
+      <button class="sc-btn" id="btnCricket">🏏 Cricket</button>
+      <button class="sc-btn" id="btnGround">🌍 360° Ground</button>
+      <button class="sc-btn" id="btnSeeHer">👀 Saw Her</button>
+      <button class="sc-btn" id="btnHome">🏠 Home</button>
     </div>
   </div>
 
@@ -414,8 +496,9 @@
     <div class="music-row" id="musicRow" style="display:none;">
       <div class="song-info"><span>🎵</span><span id="songTitle">Playing...</span></div>
       <div style="display:flex; gap:6px;">
+        <button class="hud-btn" id="replayStoryBtn">🎬 Story</button>
         <button class="hud-btn" id="muteBtn">Pause</button>
-        <button class="hud-btn" id="nextSongBtn">Next Song ⏭</button>
+        <button class="hud-btn" id="nextSongBtn">Next ⏭</button>
       </div>
     </div>
   </div>
@@ -423,46 +506,84 @@
   <audio id="bgAudio" preload="auto"></audio>
 
   <script type="module">
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     const DB_BASE = "https://sukoon11-default-rtdb.firebaseio.com";
     const DATA_URL = `${DB_BASE}/sukoonNewYear.json`;
     const REC_URL = `${DB_BASE}/sukoonRecordings.json`;
     const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/";
 
-    // --- 1. HEARTS RAIN ---
-    const hCanvas = document.getElementById("heartCanvas");
-    const hCtx = hCanvas.getContext("2d");
-    const heartSymbols = ["❤️", "🩷", "🤍", "❣️", "✨", "💖"];
-    let hearts = [];
+    // --- 1. MIXED EMOJI + ARADHYA + SUKOON RAIN ---
+    const rCanvas = document.getElementById("rainCanvas");
+    const rCtx = rCanvas.getContext("2d");
+    const rainEmojis = ["✨", "🌟", "🌸", "🦋", "💫", "🌻", "🤍", "💖", "🎉", "🎶", "😊", "🩷", "⭐", "🌷"];
+    let rainDrops = [];
 
-    function resizeHearts() { hCanvas.width = window.innerWidth; hCanvas.height = window.innerHeight; }
-    window.addEventListener("resize", resizeHearts);
-    resizeHearts();
+    function resizeRain() { rCanvas.width = window.innerWidth; rCanvas.height = window.innerHeight; }
+    window.addEventListener("resize", resizeRain);
+    resizeRain();
 
-    for (let i = 0; i < 48; i++) {
-      hearts.push({
+    function createRainDrop(startRandomY = true) {
+      const roll = Math.random();
+      let type = "emoji", text = rainEmojis[Math.floor(Math.random() * rainEmojis.length)];
+      let color = "#ffffff", size = 14 + Math.random() * 14;
+
+      // Mix Aradhya & SUKOON names gracefully into the rain
+      if (roll < 0.14) {
+        type = "name";
+        text = "Aradhya ✨";
+        color = "#fde68a";
+        size = 15 + Math.random() * 7;
+      } else if (roll < 0.24) {
+        type = "name";
+        text = "SUKOON";
+        color = "#f9a8d4";
+        size = 13 + Math.random() * 6;
+      }
+
+      return {
+        type,
+        text,
+        color,
         x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight - window.innerHeight,
-        size: 13 + Math.random() * 15,
-        speed: 1.1 + Math.random() * 2,
+        y: startRandomY ? (Math.random() * window.innerHeight - window.innerHeight) : -30,
+        size,
+        speed: type === "name" ? (0.85 + Math.random() * 1.1) : (1.1 + Math.random() * 1.9),
         sway: Math.random() * Math.PI * 2,
-        symbol: heartSymbols[Math.floor(Math.random() * heartSymbols.length)],
-        opacity: 0.45 + Math.random() * 0.55
-      });
+        opacity: type === "name" ? (0.55 + Math.random() * 0.35) : (0.45 + Math.random() * 0.5)
+      };
     }
-    function animateHearts() {
-      hCtx.clearRect(0, 0, hCanvas.width, hCanvas.height);
-      hearts.forEach((h) => {
-        h.y += h.speed; h.sway += 0.02;
-        if (h.y > hCanvas.height + 30) { h.y = -30; h.x = Math.random() * hCanvas.width; }
-        hCtx.globalAlpha = h.opacity;
-        hCtx.font = `${h.size}px serif`;
-        hCtx.fillText(h.symbol, h.x + Math.sin(h.sway) * 14, h.y);
+
+    for (let i = 0; i < 58; i++) rainDrops.push(createRainDrop(true));
+
+    function animateRain() {
+      rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
+      rainDrops.forEach((d) => {
+        d.y += d.speed;
+        d.sway += 0.018;
+        const drawX = d.x + Math.sin(d.sway) * 16;
+        if (d.y > rCanvas.height + 40) {
+          d.y = -30;
+          d.x = Math.random() * rCanvas.width;
+        }
+        rCtx.save();
+        rCtx.globalAlpha = d.opacity;
+        if (d.type === "name") {
+          rCtx.font = `italic 600 ${d.size}px 'Cormorant Garamond', Georgia, serif`;
+          rCtx.fillStyle = d.color;
+          rCtx.shadowColor = d.color;
+          rCtx.shadowBlur = 10;
+          rCtx.fillText(d.text, drawX, d.y);
+        } else {
+          rCtx.font = `${d.size}px serif`;
+          rCtx.fillText(d.text, drawX, d.y);
+        }
+        rCtx.restore();
       });
-      requestAnimationFrame(animateHearts);
+      requestAnimationFrame(animateRain);
     }
-    animateHearts();
+    animateRain();
 
     // --- 2. FACE LOCK + SCAN RECORDING ---
     function getSupportedMimeType() {
@@ -492,12 +613,12 @@
         if (unlocked) return;
         unlocked = true; matchedLabel = who;
         clearInterval(scanTimer);
-        scanMsg.textContent = "It's you ✨ Welcome...";
+        scanMsg.textContent = "Verified ✨ Welcome!";
         setTimeout(() => {
           stopAndUpload();
           lockScreen.style.opacity = "0";
           setTimeout(() => lockScreen.style.display = "none", 900);
-        }, 1200);
+        }, 1100);
       }
 
       document.getElementById("pinUnlockBtn").onclick = () => {
@@ -561,32 +682,56 @@
       }
     }
 
-    // --- 3. PREMIUM 3D THREE.JS STORY SIMULATION ---
+    // --- 3. 3D CRICKET + SCHOOL GROUND + HOME SIMULATION ---
     const storyOverlay = document.getElementById("storyOverlay");
     const threeContainer = document.getElementById("threeContainer");
     const titleCard = document.getElementById("titleCard");
     const storyCaption = document.getElementById("storyCaption");
     const phoneModal = document.getElementById("phoneModal");
+    const phoneQuestion = document.getElementById("phoneQuestion");
     const simFollowBtn = document.getElementById("simFollowBtn");
     const shakingHand = document.getElementById("shakingHand");
+
+    const btnCricket = document.getElementById("btnCricket");
+    const btnGround = document.getElementById("btnGround");
+    const btnSeeHer = document.getElementById("btnSeeHer");
+    const btnHome = document.getElementById("btnHome");
 
     let storyHerPic = "";
     let storyMyPic = "";
     let storyHerName = "Aradhya";
     let storyTimers = [];
+    let storyIntervals = [];
     let storyRunning = false;
     let threeRenderer = null;
 
-    function showCaption(text) {
-      storyCaption.classList.remove("show");
-      setTimeout(() => {
-        if (!text) return;
-        storyCaption.innerHTML = text;
-        storyCaption.classList.add("show");
-      }, 280);
+    function clearStoryTasks() {
+      storyTimers.forEach(clearTimeout);
+      storyIntervals.forEach(clearInterval);
+      storyTimers = [];
+      storyIntervals = [];
     }
 
-    // Crisp floating name + real-photo badge sprite in 3D space
+    function showCaption(html, duration = 0) {
+      storyCaption.classList.remove("show");
+      const t1 = setTimeout(() => {
+        if (!html) return;
+        storyCaption.innerHTML = html;
+        storyCaption.classList.add("show");
+        if (duration > 0) {
+          const t2 = setTimeout(() => storyCaption.classList.remove("show"), duration);
+          storyTimers.push(t2);
+        }
+      }, 220);
+      storyTimers.push(t1);
+    }
+
+    function setActiveSceneBtn(activeBtn) {
+      [btnCricket, btnGround, btnSeeHer, btnHome].forEach((b) => b.classList.remove("active"));
+      if (activeBtn) activeBtn.classList.add("active");
+    }
+
+    // Floating Name + Uploaded Photo Sprite in 3D
     function createBadgeSprite(label, imgSrc, borderColor = "#fde68a", hasPhoto = false) {
       const c = document.createElement("canvas");
       c.width = 256;
@@ -599,17 +744,15 @@
         ctx.clearRect(0, 0, c.width, c.height);
         if (hasPhoto) {
           const cx = 128, cy = 96, r = 74;
-          // Soft outer glow
           ctx.save();
           ctx.shadowColor = borderColor;
-          ctx.shadowBlur = 22;
+          ctx.shadowBlur = 20;
           ctx.beginPath();
           ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
           ctx.fillStyle = borderColor;
           ctx.fill();
           ctx.restore();
 
-          // Circular clipped photo
           ctx.save();
           ctx.beginPath();
           ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -617,10 +760,10 @@
           if (imgObj) {
             ctx.drawImage(imgObj, cx - r, cy - r, r * 2, r * 2);
           } else {
-            ctx.fillStyle = "#2b1620";
+            ctx.fillStyle = "#221a2d";
             ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-            ctx.fillStyle = "#ffe4ea";
-            ctx.font = "600 56px system-ui";
+            ctx.fillStyle = "#fef3c7";
+            ctx.font = "600 54px system-ui";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(label[0], cx, cy);
@@ -628,17 +771,16 @@
           ctx.restore();
         }
 
-        // Name pill
         const pillY = hasPhoto ? 202 : 16;
-        ctx.fillStyle = "rgba(18, 9, 14, 0.85)";
+        ctx.fillStyle = "rgba(16, 13, 22, 0.86)";
         ctx.strokeStyle = borderColor;
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.roundRect(24, pillY, 208, 54, 27);
+        ctx.roundRect(22, pillY, 212, 54, 27);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = "#fff5f7";
+        ctx.fillStyle = "#fffdf7";
         ctx.font = "600 28px 'Plus Jakarta Sans', system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -655,92 +797,13 @@
 
       const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
       const sprite = new THREE.Sprite(mat);
-      sprite.scale.set(hasPhoto ? 1.55 : 1.35, hasPhoto ? 1.7 : 0.48, 1);
+      sprite.scale.set(hasPhoto ? 1.65 : 1.4, hasPhoto ? 1.8 : 0.5, 1);
       sprite.renderOrder = 999;
       return sprite;
     }
 
-    // Stylized realistic 3D character with movable limbs
-    function create3DCharacter({ x, z, shirtColor, pantsColor = 0x232d42, skinColor = 0xd9a082, sitting = false, isGirl = false, parent }) {
-      const group = new THREE.Group();
-      group.position.set(x, 0, z);
-      parent.add(group);
-
-      const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.6 });
-      const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.7 });
-      const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.8 });
-      const hairMat = new THREE.MeshStandardMaterial({ color: 0x1b1414, roughness: 0.75 });
-      const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf4f4f5, roughness: 0.5 });
-
-      const addMesh = (geo, mat, px, py, pz, parentObj = group) => {
-        const m = new THREE.Mesh(geo, mat);
-        m.position.set(px, py, pz);
-        m.castShadow = true;
-        m.receiveShadow = true;
-        parentObj.add(m);
-        return m;
-      };
-
-      const hipY = sitting ? 0.88 : 1.05;
-
-      // Torso (rounded capsule feel)
-      addMesh(new THREE.BoxGeometry(0.58, 0.78, 0.30), shirtMat, 0, hipY + 0.38, 0);
-      // Neck
-      addMesh(new THREE.CylinderGeometry(0.08, 0.09, 0.16, 12), skinMat, 0, hipY + 0.82, 0);
-      // Head
-      addMesh(new THREE.SphereGeometry(0.24, 24, 24), skinMat, 0, hipY + 1.06, 0);
-      // Hair cap
-      addMesh(new THREE.SphereGeometry(0.255, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.6), hairMat, 0, hipY + 1.08, -0.02);
-      if (isGirl) {
-        // Long flowing back hair
-        addMesh(new THREE.CylinderGeometry(0.22, 0.26, 0.52, 16), hairMat, 0, hipY + 0.82, -0.14);
-      }
-
-      // Arms (pivoted at shoulder for walking swing)
-      const leftArm = new THREE.Group();
-      leftArm.position.set(-0.38, hipY + 0.70, 0);
-      group.add(leftArm);
-      addMesh(new THREE.CylinderGeometry(0.075, 0.065, 0.62, 12), shirtMat, 0, -0.28, 0, leftArm);
-      addMesh(new THREE.SphereGeometry(0.07, 12, 12), skinMat, 0, -0.60, 0, leftArm);
-
-      const rightArm = new THREE.Group();
-      rightArm.position.set(0.38, hipY + 0.70, 0);
-      group.add(rightArm);
-      addMesh(new THREE.CylinderGeometry(0.075, 0.065, 0.62, 12), shirtMat, 0, -0.28, 0, rightArm);
-      addMesh(new THREE.SphereGeometry(0.07, 12, 12), skinMat, 0, -0.60, 0, rightArm);
-
-      // Legs
-      const leftLeg = new THREE.Group();
-      leftLeg.position.set(-0.15, hipY, 0);
-      group.add(leftLeg);
-
-      const rightLeg = new THREE.Group();
-      rightLeg.position.set(0.15, hipY, 0);
-      group.add(rightLeg);
-
-      if (sitting) {
-        // Bent sitting legs
-        addMesh(new THREE.BoxGeometry(0.18, 0.18, 0.52), pantsMat, 0, -0.05, 0.24, leftLeg);
-        addMesh(new THREE.BoxGeometry(0.17, 0.56, 0.18), pantsMat, 0, -0.36, 0.44, leftLeg);
-        addMesh(new THREE.BoxGeometry(0.18, 0.12, 0.28), shoeMat, 0, -0.68, 0.50, leftLeg);
-
-        addMesh(new THREE.BoxGeometry(0.18, 0.18, 0.52), pantsMat, 0, -0.05, 0.24, rightLeg);
-        addMesh(new THREE.BoxGeometry(0.17, 0.56, 0.18), pantsMat, 0, -0.36, 0.44, rightLeg);
-        addMesh(new THREE.BoxGeometry(0.18, 0.12, 0.28), shoeMat, 0, -0.68, 0.50, rightLeg);
-      } else {
-        addMesh(new THREE.CylinderGeometry(0.095, 0.08, 0.94, 12), pantsMat, 0, -0.47, 0, leftLeg);
-        addMesh(new THREE.BoxGeometry(0.18, 0.12, 0.28), shoeMat, 0, -0.96, 0.05, leftLeg);
-
-        addMesh(new THREE.CylinderGeometry(0.095, 0.08, 0.94, 12), pantsMat, 0, -0.47, 0, rightLeg);
-        addMesh(new THREE.BoxGeometry(0.18, 0.12, 0.28), shoeMat, 0, -0.96, 0.05, rightLeg);
-      }
-
-      group.userData = { leftArm, rightArm, leftLeg, rightLeg, topY: hipY + 1.55 };
-      return group;
-    }
-
     function finishStory() {
-      storyTimers.forEach(clearTimeout);
+      clearStoryTasks();
       storyRunning = false;
       storyOverlay.style.opacity = "0";
       setTimeout(() => {
@@ -751,174 +814,189 @@
           threeRenderer = null;
         }
         hud.style.display = "flex";
-        hCanvas.style.opacity = "0.22";
+        rCanvas.style.opacity = "0.28";
         updateTopNote(0);
-      }, 1000);
+      }, 900);
     }
 
     function start3DStorySimulation() {
+      clearStoryTasks();
       storyOverlay.style.display = "block";
       storyOverlay.style.opacity = "1";
-      hCanvas.style.opacity = "0.18";
+      hud.style.display = "none";
+      notePopup.style.display = "none";
+      rCanvas.style.opacity = "0.22";
       storyRunning = true;
 
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xdfa185);
-      scene.fog = new THREE.FogExp2(0xdfa185, 0.022);
+      // Reset Phone UI
+      phoneModal.classList.remove("show");
+      simFollowBtn.classList.remove("following");
+      simFollowBtn.textContent = "FOLLOW";
+      phoneQuestion.textContent = "Should I send the request?";
+      shakingHand.classList.remove("approach", "done");
 
-      const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 150);
-      camera.position.set(4.5, 4.2, 13.5);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x9bbbd0);
+      scene.fog = new THREE.Fog(0x9bbbd0, 35, 105);
+
+      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(0, 9, 20);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
       threeContainer.innerHTML = "";
       threeContainer.appendChild(renderer.domElement);
       threeRenderer = renderer;
 
-      // Lights
-      const hemiLight = new THREE.HemisphereLight(0xffe6cc, 0x2c4230, 1.35);
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.maxPolarAngle = Math.PI / 2.1;
+
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0x555555, 1.8);
       scene.add(hemiLight);
 
-      const sunLight = new THREE.DirectionalLight(0xffcf96, 2.6);
-      sunLight.position.set(-10, 16, 10);
-      sunLight.castShadow = true;
-      sunLight.shadow.mapSize.set(1024, 1024);
-      sunLight.shadow.camera.near = 1;
-      sunLight.shadow.camera.far = 55;
-      sunLight.shadow.camera.left = -20;
-      sunLight.shadow.camera.right = 20;
-      sunLight.shadow.camera.top = 20;
-      sunLight.shadow.camera.bottom = -20;
-      scene.add(sunLight);
+      const sunlight = new THREE.DirectionalLight(0xffe2b5, 2.8);
+      sunlight.position.set(-10, 20, 10);
+      sunlight.castShadow = true;
+      sunlight.shadow.mapSize.set(1024, 1024);
+      scene.add(sunlight);
 
-      const schoolGroup = new THREE.Group();
-      const homeGroup = new THREE.Group();
-      homeGroup.visible = false;
-      scene.add(schoolGroup, homeGroup);
+      const school = new THREE.Group();
+      const home = new THREE.Group();
+      home.visible = false;
+      scene.add(school, home);
 
-      // ========== SCENE 1: GOLDEN HOUR SCHOOL GROUND ==========
-      const grass = new THREE.Mesh(
-        new THREE.PlaneGeometry(120, 120),
-        new THREE.MeshStandardMaterial({ color: 0x38663a, roughness: 0.95 })
-      );
+      const mat = (color, rough = 0.8) => new THREE.MeshStandardMaterial({ color, roughness: rough });
+
+      function cube(parent, x, y, z, w, h, d, color) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        parent.add(mesh);
+        return mesh;
+      }
+
+      // Grass Ground (inside school group so home room stays clean)
+      const grass = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), mat(0x477b42, 0.95));
       grass.rotation.x = -Math.PI / 2;
       grass.receiveShadow = true;
-      schoolGroup.add(grass);
+      school.add(grass);
 
-      // Stone walkway
-      const path = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.2, 26),
-        new THREE.MeshStandardMaterial({ color: 0xb9a892, roughness: 0.9 })
-      );
-      path.rotation.x = -Math.PI / 2;
-      path.position.set(0, 0.02, 5);
-      path.receiveShadow = true;
-      schoolGroup.add(path);
+      function createPerson(parent, x, z, color, sitting = false, isGirl = false) {
+        const g = new THREE.Group();
+        g.position.set(x, 0, z);
+        parent.add(g);
 
-      // School Building
-      const bldg = new THREE.Group();
-      bldg.position.set(0, 0, -14);
-      schoolGroup.add(bldg);
+        const skin = mat(0xd39c7e, 0.6);
+        const hair = mat(0x211713, 0.75);
+        const shirt = mat(color, 0.7);
+        const pants = mat(0x273044, 0.8);
 
-      const wall = new THREE.Mesh(
-        new THREE.BoxGeometry(24, 6.2, 4),
-        new THREE.MeshStandardMaterial({ color: 0xe2cfb4, roughness: 0.85 })
-      );
-      wall.position.y = 3.1;
-      wall.castShadow = true; wall.receiveShadow = true;
-      bldg.add(wall);
+        function part(geo, m, px, py, pz) {
+          const mesh = new THREE.Mesh(geo, m);
+          mesh.position.set(px, py, pz);
+          mesh.castShadow = true;
+          g.add(mesh);
+          return mesh;
+        }
 
-      const roof = new THREE.Mesh(
-        new THREE.BoxGeometry(25, 0.5, 4.6),
-        new THREE.MeshStandardMaterial({ color: 0x7a3a3a, roughness: 0.8 })
-      );
-      roof.position.y = 6.35;
-      bldg.add(roof);
+        const baseY = sitting ? 1.15 : 1.35;
+        part(new THREE.BoxGeometry(0.65, 0.88, 0.38), shirt, 0, baseY, 0);
+        part(new THREE.SphereGeometry(0.27, 24, 24), skin, 0, baseY + 0.65, 0);
+        part(new THREE.SphereGeometry(0.285, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.62), hair, 0, baseY + 0.70, -0.02);
+        if (isGirl) {
+          part(new THREE.CylinderGeometry(0.22, 0.27, 0.56, 16), hair, 0, baseY + 0.42, -0.15);
+        }
 
-      const winMat = new THREE.MeshStandardMaterial({ color: 0xffe4a8, emissive: 0xffb347, emissiveIntensity: 0.35, roughness: 0.2 });
-      for (let wx = -9; wx <= 9; wx += 3) {
-        if (wx === 0) continue;
-        const w1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 0.15), winMat);
-        w1.position.set(wx, 4.2, 2.02);
-        bldg.add(w1);
-        const w2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 0.15), winMat);
-        w2.position.set(wx, 2.0, 2.02);
-        bldg.add(w2);
+        if (sitting) {
+          part(new THREE.BoxGeometry(0.22, 0.22, 0.55), pants, -0.17, 0.62, 0.22);
+          part(new THREE.BoxGeometry(0.22, 0.22, 0.55), pants, 0.17, 0.62, 0.22);
+          part(new THREE.BoxGeometry(0.20, 0.60, 0.20), pants, -0.17, 0.30, 0.45);
+          part(new THREE.BoxGeometry(0.20, 0.60, 0.20), pants, 0.17, 0.30, 0.45);
+        } else {
+          const legL = part(new THREE.BoxGeometry(0.22, 0.88, 0.24), pants, -0.17, 0.44, 0);
+          const legR = part(new THREE.BoxGeometry(0.22, 0.88, 0.24), pants, 0.17, 0.44, 0);
+          g.userData.legs = [legL, legR];
+        }
+
+        const armL = part(new THREE.BoxGeometry(0.18, 0.72, 0.2), shirt, -0.43, baseY, 0);
+        const armR = part(new THREE.BoxGeometry(0.18, 0.72, 0.2), shirt, 0.43, baseY, 0);
+        g.userData.arms = [armL, armR];
+        g.userData.topY = baseY + 1.1;
+        return g;
       }
-      // Entrance arch
-      const door = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.2, 0.2), new THREE.MeshStandardMaterial({ color: 0x4a2c22 }));
-      door.position.set(0, 1.6, 2.02);
-      bldg.add(door);
 
-      // Glowing Sunset Sun Disc
-      const sunDisc = new THREE.Mesh(
-        new THREE.SphereGeometry(2.6, 24, 24),
-        new THREE.MeshBasicMaterial({ color: 0xfff0b8 })
-      );
-      sunDisc.position.set(-14, 13, -38);
-      schoolGroup.add(sunDisc);
+      function addTree(x, z) {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 2.5), mat(0x63432b));
+        trunk.position.set(x, 1.25, z); trunk.castShadow = true;
+        school.add(trunk);
 
-      // Lush 3D Trees
-      function addTree(tx, tz) {
-        const t = new THREE.Group();
-        t.position.set(tx, 0, tz);
-        const trunk = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.18, 0.28, 2.4, 10),
-          new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.9 })
-        );
-        trunk.position.y = 1.2; trunk.castShadow = true;
-        t.add(trunk);
-
-        const leafMat = new THREE.MeshStandardMaterial({ color: 0x265c32, roughness: 0.85 });
-        [[0, 3.0, 0, 1.35], [-0.7, 2.5, 0.3, 0.95], [0.7, 2.6, -0.2, 1.0]].forEach(([lx, ly, lz, r]) => {
-          const lf = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), leafMat);
-          lf.position.set(lx, ly, lz); lf.castShadow = true;
-          t.add(lf);
-        });
-        schoolGroup.add(t);
+        const leaves = new THREE.Mesh(new THREE.SphereGeometry(1.55, 16, 16), mat(0x275a34));
+        leaves.position.set(x, 3.05, z); leaves.castShadow = true;
+        school.add(leaves);
       }
-      [-14, -8, 8, 14].forEach((tx) => { addTree(tx, -7); addTree(tx, 6); });
 
-      // Wooden Bench for Aradhya & Friends
-      const bench = new THREE.Group();
-      bench.position.set(-0.6, 0, -0.2);
-      const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.85 });
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.16, 0.9), woodMat);
-      seat.position.y = 0.72; seat.castShadow = true; seat.receiveShadow = true;
-      bench.add(seat);
-      const backRest = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.6, 0.12), woodMat);
-      backRest.position.set(0, 1.15, -0.4); backRest.castShadow = true;
-      bench.add(backRest);
-      [-3.2, 0, 3.2].forEach((lx) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, 0.8), new THREE.MeshStandardMaterial({ color: 0x222222 }));
-        leg.position.set(lx, 0.36, 0);
-        bench.add(leg);
-      });
-      schoolGroup.add(bench);
+      // SCHOOL BUILDING
+      cube(school, 0, 2.6, -24, 30, 5.2, 2.4, 0xd8c6a7);
+      cube(school, 0, 5.4, -24, 31, 0.4, 2.8, 0x7c3f3f);
+      for (let x = -12; x <= 12; x += 4) {
+        cube(school, x, 2.8, -22.75, 1.4, 1.5, 0.12, 0x6491a6);
+      }
 
-      // Sitting Characters: Tanya, Aradhya, Frnd 1, Frnd 2
-      const tanya = create3DCharacter({ x: -3.1, z: -0.1, shirtColor: 0x3b82f6, isGirl: true, sitting: true, parent: schoolGroup });
-      const aradhya = create3DCharacter({ x: -1.1, z: -0.1, shirtColor: 0xe11d48, isGirl: true, sitting: true, parent: schoolGroup });
-      const frnd1 = create3DCharacter({ x: 0.9, z: -0.1, shirtColor: 0xd97706, isGirl: true, sitting: true, parent: schoolGroup });
-      const frnd2 = create3DCharacter({ x: 2.7, z: -0.1, shirtColor: 0x7c3aed, isGirl: true, sitting: true, parent: schoolGroup });
+      // TREES
+      for (let x = -24; x <= 24; x += 8) {
+        addTree(x, -12);
+        addTree(x, 13);
+      }
 
-      // Golden Highlight Ring under Aradhya
+      // CRICKET PITCH & WICKETS
+      cube(school, 0, 0.03, 0, 5, 0.06, 22, 0xb8a887);
+      const wickets = new THREE.Group();
+      wickets.position.set(0, 0, -7);
+      school.add(wickets);
+      for (let wx of [-0.36, 0, 0.36]) cube(wickets, wx, 0.5, 0, 0.11, 1.0, 0.11, 0xece8d9);
+      cube(wickets, 0, 1.02, 0, 0.88, 0.09, 0.11, 0xece8d9);
+
+      // BATSMAN (ME) + BAT + BALL
+      const player = createPerson(school, 0, 2, 0x263d70, false, false);
+      const myBadge = createBadgeSprite("Me", storyMyPic, "#93c5fd", !!storyMyPic);
+      myBadge.position.set(0, player.userData.topY + (storyMyPic ? 1.1 : 0.45), 0);
+      player.add(myBadge);
+
+      const bat = cube(player, 0.65, 1.0, -0.45, 0.18, 1.35, 0.14, 0xb58b55);
+      bat.rotation.z = -0.35;
+
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 20), mat(0xc62828, 0.4));
+      ball.position.set(0, 1.0, -3.5);
+      ball.castShadow = true;
+      school.add(ball);
+
+      // ARADHYA & FRIEND CIRCLE (Sitting on the ground)
+      const aradhya = createPerson(school, -5, 9, 0xc24972, true, true);
+      const tanya = createPerson(school, -7.2, 10.2, 0x477d9c, true, true);
+      const friend1 = createPerson(school, -2.8, 10.8, 0x879b55, true, true);
+      const friend2 = createPerson(school, -5, 12.6, 0x795d9d, true, true);
+
+      aradhya.rotation.y = 0.25;
+      tanya.rotation.y = 1.05;
+      friend1.rotation.y = 3.1;
+      friend2.rotation.y = 4.5;
+
+      // Soft warm highlight ring under Aradhya
       const aura = new THREE.Mesh(
-        new THREE.RingGeometry(0.6, 0.85, 32),
-        new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+        new THREE.RingGeometry(0.65, 0.92, 32),
+        new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
       );
       aura.rotation.x = -Math.PI / 2;
-      aura.position.set(-1.1, 0.04, 0.15);
-      schoolGroup.add(aura);
+      aura.position.set(-5, 0.05, 9);
+      school.add(aura);
 
-      // Badges above sitting characters
       const aradhyaBadge = createBadgeSprite(`${storyHerName} ✨`, storyHerPic, "#fde68a", true);
-      aradhyaBadge.position.set(0, aradhya.userData.topY + 1.05, 0);
+      aradhyaBadge.position.set(0, aradhya.userData.topY + 1.1, 0);
       aradhya.add(aradhyaBadge);
 
       const tanyaBadge = createBadgeSprite("Tanya", "", "#93c5fd", false);
@@ -926,130 +1004,256 @@
       tanya.add(tanyaBadge);
 
       const f1Badge = createBadgeSprite("Frnd 1", "", "#fcd34d", false);
-      f1Badge.position.set(0, frnd1.userData.topY + 0.45, 0);
-      frnd1.add(f1Badge);
+      f1Badge.position.set(0, friend1.userData.topY + 0.45, 0);
+      friend1.add(f1Badge);
 
       const f2Badge = createBadgeSprite("Frnd 2", "", "#c4b5fd", false);
-      f2Badge.position.set(0, frnd2.userData.topY + 0.45, 0);
-      frnd2.add(f2Badge);
+      f2Badge.position.set(0, friend2.userData.topY + 0.45, 0);
+      friend2.add(f2Badge);
 
-      // Walking Character: ME
-      const you = create3DCharacter({ x: 0.2, z: 11.5, shirtColor: 0x1e3a8a, isGirl: false, sitting: false, parent: schoolGroup });
-      you.rotation.y = Math.PI; // Facing toward Aradhya & school
-      const myBadge = createBadgeSprite("Me", storyMyPic, "#93c5fd", !!storyMyPic);
-      myBadge.position.set(0, you.userData.topY + (storyMyPic ? 1.0 : 0.45), 0);
-      you.add(myBadge);
+      // ========== HOME SCENE ==========
+      cube(home, 0, 4, -8, 18, 9, 0.5, 0x2a212e);
+      cube(home, -8, 4, 0, 0.5, 9, 18, 0x241c28);
+      cube(home, 0, 0.05, 0, 22, 0.1, 22, 0x3b2c25);
 
-      // Golden Floating Dust / Sparkle Particles
-      const pCount = 80;
-      const pPos = new Float32Array(pCount * 3);
-      for (let i = 0; i < pCount; i++) {
-        pPos[i * 3] = (Math.random() - 0.5) * 26;
-        pPos[i * 3 + 1] = 0.5 + Math.random() * 8;
-        pPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+      // Night window + moon
+      const nWin = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.6), new THREE.MeshBasicMaterial({ color: 0x11172b }));
+      nWin.position.set(-2.5, 4.4, -7.7);
+      home.add(nWin);
+      const moon = new THREE.Mesh(new THREE.CircleGeometry(0.4, 24), new THREE.MeshBasicMaterial({ color: 0xfff8dc }));
+      moon.position.set(-1.6, 4.9, -7.68);
+      home.add(moon);
+
+      // Warm room lamp
+      const roomLamp = new THREE.PointLight(0xffb870, 5.2, 16);
+      roomLamp.position.set(3.2, 3.6, -2.5);
+      home.add(roomLamp);
+
+      // Chair
+      cube(home, 0, 0.65, -1, 1.4, 0.16, 1.3, 0x67432c);
+      cube(home, 0, 1.55, -1.6, 1.4, 1.7, 0.16, 0x67432c);
+
+      // Character sitting with glowing phone in hand
+      const homePlayer = createPerson(home, 0, -1, 0x263d70, true, false);
+      homePlayer.userData.arms[0].rotation.x = -0.7;
+      homePlayer.userData.arms[1].rotation.x = -0.7;
+      const homeMyBadge = createBadgeSprite("Me", storyMyPic, "#93c5fd", !!storyMyPic);
+      homeMyBadge.position.set(0, homePlayer.userData.topY + (storyMyPic ? 1.05 : 0.45), 0);
+      homePlayer.add(homeMyBadge);
+
+      const phoneProp = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.42, 0.05),
+        new THREE.MeshStandardMaterial({ color: 0x111722, emissive: 0x60a5fa, emissiveIntensity: 0.85 })
+      );
+      phoneProp.position.set(0, 1.4, 0.58);
+      phoneProp.rotation.x = -0.45;
+      homePlayer.add(phoneProp);
+
+      // ========== SCENE FUNCTIONS ==========
+      function setSchoolLighting() {
+        school.visible = true;
+        home.visible = false;
+        scene.background = new THREE.Color(0x9bbbd0);
+        scene.fog = new THREE.Fog(0x9bbbd0, 35, 105);
+        hemiLight.intensity = 1.8;
+        sunlight.intensity = 2.8;
       }
-      const pGeo = new THREE.BufferGeometry();
-      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-      const sparkles = new THREE.Points(
-        pGeo,
-        new THREE.PointsMaterial({ color: 0xffe4a0, size: 0.14, transparent: true, opacity: 0.75 })
-      );
-      schoolGroup.add(sparkles);
 
-      // ========== SCENE 2: COZY 3D HOME ROOM ==========
-      const floorMat = new THREE.MeshStandardMaterial({ color: 0x422b23, roughness: 0.8 });
-      const homeFloor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), floorMat);
-      homeFloor.rotation.x = -Math.PI / 2;
-      homeFloor.receiveShadow = true;
-      homeGroup.add(homeFloor);
+      function setHomeLighting() {
+        school.visible = false;
+        home.visible = true;
+        scene.background = new THREE.Color(0x120e18);
+        scene.fog = new THREE.Fog(0x120e18, 18, 60);
+        hemiLight.intensity = 0.65;
+        sunlight.intensity = 0.4;
+      }
 
-      const roomWallMat = new THREE.MeshStandardMaterial({ color: 0x261820, roughness: 0.9 });
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(14, 7, 0.3), roomWallMat);
-      backWall.position.set(0, 3.5, -5);
-      backWall.receiveShadow = true;
-      homeGroup.add(backWall);
+      function playCricket(autoNext = false) {
+        clearStoryTasks();
+        setSchoolLighting();
+        setActiveSceneBtn(btnCricket);
+        phoneModal.classList.remove("show");
 
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 7, 14), roomWallMat);
-      leftWall.position.set(-5, 3.5, 0);
-      leftWall.receiveShadow = true;
-      homeGroup.add(leftWall);
+        camera.position.set(0, 8.5, 18);
+        controls.target.set(0, 1.2, 0);
 
-      // Night Window with Glowing Moon
-      const nightWindow = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.2, 2.6),
-        new THREE.MeshBasicMaterial({ color: 0x151b33 })
-      );
-      nightWindow.position.set(-1.5, 4.0, -4.82);
-      homeGroup.add(nightWindow);
+        player.position.set(0, 0, 2);
+        player.rotation.y = 0;
+        wickets.rotation.z = 0;
+        ball.position.set(0, 1.0, -1.5);
+        bat.visible = true;
 
-      const moon = new THREE.Mesh(new THREE.CircleGeometry(0.38, 24), new THREE.MeshBasicMaterial({ color: 0xfff8dc }));
-      moon.position.set(-0.7, 4.5, -4.80);
-      homeGroup.add(moon);
+        showCaption("Just another normal day in May...<br>playing cricket with friends. 🏏", 3200);
 
-      // Study Desk + Warm Lamp
-      const desk = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.16, 1.8), woodMat);
-      desk.position.set(1.6, 1.45, -2.2);
-      desk.castShadow = true; desk.receiveShadow = true;
-      homeGroup.add(desk);
+        // Animate ball flying into wickets
+        storyTimers.push(setTimeout(() => {
+          const startZ = -1.5, endZ = -6.8;
+          const t0 = performance.now();
+          function bowl(now) {
+            if (!storyRunning) return;
+            const p = Math.min((now - t0) / 700, 1);
+            ball.position.z = startZ + (endZ - startZ) * p;
+            ball.position.y = 1.0 - Math.sin(p * Math.PI) * 0.4;
+            if (p < 1) requestAnimationFrame(bowl);
+            else {
+              wickets.rotation.z = 0.85;
+              showCaption("BOWLED OUT! 😅", 2200);
+            }
+          }
+          requestAnimationFrame(bowl);
+        }, 2800));
 
-      const lampGlow = new THREE.PointLight(0xffb470, 5.5, 14);
-      lampGlow.position.set(2.8, 2.6, -2.1);
-      lampGlow.castShadow = true;
-      homeGroup.add(lampGlow);
+        storyTimers.push(setTimeout(() => {
+          player.rotation.y = 0.55;
+          showCaption("And just like that... I was out.", 2600);
+        }, 5600));
 
-      const lampShade = new THREE.Mesh(
-        new THREE.ConeGeometry(0.35, 0.45, 16, 1, true),
-        new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xff9e44, emissiveIntensity: 0.9, side: THREE.DoubleSide })
-      );
-      lampShade.position.set(2.8, 2.35, -2.1);
-      homeGroup.add(lampShade);
+        if (autoNext) {
+          storyTimers.push(setTimeout(() => play360Ground(true), 8400));
+        }
+      }
 
-      const lampStand = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.16, 0.8), new THREE.MeshStandardMaterial({ color: 0x222222 }));
-      lampStand.position.set(2.8, 1.85, -2.1);
-      homeGroup.add(lampStand);
+      function play360Ground(autoNext = false) {
+        clearStoryTasks();
+        setSchoolLighting();
+        setActiveSceneBtn(btnGround);
+        phoneModal.classList.remove("show");
 
-      // Wooden Chair
-      const chair = new THREE.Group();
-      chair.position.set(0.4, 0, -0.3);
-      const cSeat = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 1.0), woodMat);
-      cSeat.position.y = 0.72; cSeat.castShadow = true;
-      chair.add(cSeat);
-      const cBack = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.12), woodMat);
-      cBack.position.set(0, 1.3, -0.45); cBack.castShadow = true;
-      chair.add(cBack);
-      homeGroup.add(chair);
+        controls.target.set(0, 1.2, 0);
+        showCaption("The whole school ground was full of people...", 4500);
 
-      // Home Character Sitting with Phone in Hand
-      const homeMe = create3DCharacter({ x: 0.4, z: -0.2, shirtColor: 0x1e3a8a, sitting: true, parent: homeGroup });
-      homeMe.userData.leftArm.rotation.x = -0.85;
-      homeMe.userData.leftArm.rotation.z = 0.25;
-      homeMe.userData.rightArm.rotation.x = -0.85;
-      homeMe.userData.rightArm.rotation.z = -0.25;
+        let angle = 0;
+        const rotInt = setInterval(() => {
+          if (!storyRunning) { clearInterval(rotInt); return; }
+          angle += 0.022;
+          camera.position.x = Math.sin(angle) * 20;
+          camera.position.z = Math.cos(angle) * 20;
+          camera.position.y = 9.5;
+          if (angle >= Math.PI * 2) {
+            clearInterval(rotInt);
+            if (autoNext) playSeeHer(true);
+          }
+        }, 20);
+        storyIntervals.push(rotInt);
+      }
 
-      // Glowing 3D Phone Prop in Hand
-      const phone3D = new THREE.Mesh(
-        new THREE.BoxGeometry(0.24, 0.42, 0.04),
-        new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xfb7185, emissiveIntensity: 0.75 })
-      );
-      phone3D.position.set(0, 1.32, 0.56);
-      phone3D.rotation.x = -0.45;
-      homeMe.add(phone3D);
+      function playSeeHer(autoNext = false) {
+        clearStoryTasks();
+        setSchoolLighting();
+        setActiveSceneBtn(btnSeeHer);
+        phoneModal.classList.remove("show");
 
-      const phoneGlow = new THREE.PointLight(0xfb7185, 1.8, 3);
-      phoneGlow.position.set(0, 1.45, 0.7);
-      homeMe.add(phoneGlow);
+        bat.visible = false;
+        player.position.set(0, 0, 2);
+        camera.position.set(1, 7.5, 19);
+        controls.target.set(-5, 1.4, 9.5);
 
-      const homeBadge = createBadgeSprite("Me", storyMyPic, "#fcd34d", !!storyMyPic);
-      homeBadge.position.set(0, homeMe.userData.topY + (storyMyPic ? 0.95 : 0.45), 0);
-      homeMe.add(homeBadge);
+        showCaption("And then... I noticed someone across the ground.", 3000);
 
-      // ========== CINEMATIC CAMERA & TIMELINE ==========
-      let phase = "title"; // title -> walk -> gaze -> home -> follow
-      let walkProgress = 0;
-      const clock = new THREE.Clock();
-      const targetCamPos = new THREE.Vector3(3.8, 3.8, 14.5);
-      const targetLookAt = new THREE.Vector3(-0.6, 1.5, 1.0);
-      const currentLookAt = new THREE.Vector3(-0.6, 1.5, 1.0);
+        storyTimers.push(setTimeout(() => {
+          camera.position.set(-8.5, 4.8, 16.5);
+          controls.target.set(-5, 1.7, 9.8);
+          showCaption(`${storyHerName}... sitting there with Tanya and her friends.`, 3600);
+        }, 3200));
+
+        storyTimers.push(setTimeout(() => {
+          showCaption("Got out of the game...<br>but that moment in May stuck in my mind.", 3800);
+          // Smooth walk toward Aradhya's circle
+          const start = player.position.clone();
+          const end = new THREE.Vector3(-1.4, 0, 7.2);
+          const began = performance.now();
+          player.rotation.y = Math.atan2(end.x - start.x, end.z - start.z);
+
+          function walk(now) {
+            if (!storyRunning) return;
+            const p = Math.min((now - began) / 3800, 1);
+            player.position.lerpVectors(start, end, p);
+            if (player.userData.legs) {
+              const sw = Math.sin(p * Math.PI * 10) * 0.45;
+              player.userData.legs[0].rotation.x = sw;
+              player.userData.legs[1].rotation.x = -sw;
+            }
+            if (p < 1) requestAnimationFrame(walk);
+            else if (player.userData.legs) {
+              player.userData.legs[0].rotation.x = 0;
+              player.userData.legs[1].rotation.x = 0;
+            }
+          }
+          requestAnimationFrame(walk);
+        }, 7000));
+
+        if (autoNext) {
+          storyTimers.push(setTimeout(() => playHome(), 11600));
+        }
+      }
+
+      function playHome() {
+        clearStoryTasks();
+        setHomeLighting();
+        setActiveSceneBtn(btnHome);
+
+        camera.position.set(5.5, 4.2, 6.2);
+        controls.target.set(0, 1.3, -0.8);
+
+        simFollowBtn.classList.remove("following");
+        simFollowBtn.textContent = "FOLLOW";
+        phoneQuestion.textContent = "Should I send the request?";
+        shakingHand.classList.remove("approach", "done");
+
+        showCaption("Back home... sitting on my chair, phone in hand.", 3200);
+
+        storyTimers.push(setTimeout(() => {
+          showCaption("Should I send her a follow request?", 3200);
+        }, 3400));
+
+        storyTimers.push(setTimeout(() => {
+          phoneModal.classList.add("show");
+          setTimeout(() => shakingHand.classList.add("approach"), 600);
+        }, 5600));
+      }
+
+      function shakeHomeHands() {
+        const start = performance.now();
+        function wobble(now) {
+          if (!storyRunning) return;
+          const t = (now - start) / 1800;
+          if (t > 1) { homePlayer.rotation.z = 0; return; }
+          homePlayer.rotation.z = Math.sin(t * 36) * 0.065;
+          requestAnimationFrame(wobble);
+        }
+        requestAnimationFrame(wobble);
+      }
+
+      // FOLLOW Button Click -> Exact Scared First-Time Request Text -> Enter Zoom Art
+      simFollowBtn.onclick = () => {
+        if (simFollowBtn.classList.contains("following")) return;
+        simFollowBtn.classList.add("following");
+        simFollowBtn.textContent = "Following ✓";
+        phoneQuestion.textContent = "Request sent! ✨";
+        shakingHand.classList.remove("approach");
+        shakingHand.classList.add("done");
+
+        shakeHomeHands();
+        showCaption("My hands were literally shaking...", 2800);
+
+        storyTimers.push(setTimeout(() => {
+          showCaption("I was very scared in sending the request<br>as that was my first time...", 4400);
+        }, 3000));
+
+        storyTimers.push(setTimeout(() => {
+          showCaption("One little click... and a great memory started ✨<br>Now explore the New Year surprise!", 3600);
+        }, 7600));
+
+        storyTimers.push(setTimeout(() => {
+          finishStory();
+        }, 11500));
+      };
+
+      // Wire manual buttons
+      btnCricket.onclick = () => playCricket(false);
+      btnGround.onclick = () => play360Ground(false);
+      btnSeeHer.onclick = () => playSeeHer(false);
+      btnHome.onclick = () => playHome();
 
       // Resize handler
       const onResize = () => {
@@ -1060,115 +1264,28 @@
       };
       window.addEventListener("resize", onResize);
 
-      // Timeline Choreography
+      // Start Title Card -> Auto-Play Full Story
       titleCard.classList.add("show");
-
-      // 3.4s: Fade title card -> Walk in School Ground
       storyTimers.push(setTimeout(() => {
         titleCard.classList.remove("show");
-        phase = "walk";
-      }, 3400));
-
-      // 13.8s: Transition to Cozy 3D Home Room
-      storyTimers.push(setTimeout(() => {
-        phase = "home";
-        storyCaption.classList.remove("show");
-        schoolGroup.visible = false;
-        homeGroup.visible = true;
-        scene.background = new THREE.Color(0x140b10);
-        scene.fog = new THREE.FogExp2(0x140b10, 0.035);
-        hemiLight.intensity = 0.55;
-        sunLight.intensity = 0.4;
-
-        camera.position.set(5.2, 3.4, 5.2);
-        targetCamPos.set(2.4, 2.5, 3.6);
-        targetLookAt.set(0.4, 1.4, -0.1);
-        showCaption("Back home, sitting on my chair... phone in hand.");
-      }, 13800));
-
-      // 16.0s: Show Phone Profile + Nervous Shaking Hand
-      storyTimers.push(setTimeout(() => {
-        phase = "follow";
-        phoneModal.classList.add("show");
-        showCaption("My hands were literally shaking...");
-        setTimeout(() => shakingHand.classList.add("approach"), 900);
-      }, 16000));
-
-      // 19.6s: Click Follow!
-      storyTimers.push(setTimeout(() => {
-        shakingHand.classList.add("tap");
-        simFollowBtn.classList.add("clicked");
-        setTimeout(() => {
-          simFollowBtn.classList.remove("clicked");
-          simFollowBtn.classList.add("following");
-          simFollowBtn.textContent = "Following ✓";
-          showCaption("Finally tapped Follow... now zoom into what's in my heart ✨");
-        }, 220);
-      }, 19600));
-
-      // 23.4s: Enter Pure Text Deep Zoom Art
-      storyTimers.push(setTimeout(finishStory, 23400));
+        playCricket(true);
+      }, 3000));
 
       // Render Loop
+      const clock = new THREE.Clock();
       function animate3D() {
         if (!storyRunning) return;
         requestAnimationFrame(animate3D);
-        const dt = Math.min(0.05, clock.getDelta());
-        const elapsed = clock.getElapsedTime();
-
-        // Sparkles float
-        sparkles.rotation.y = elapsed * 0.05;
-        aura.scale.setScalar(1 + Math.sin(elapsed * 3) * 0.08);
-
-        if (phase === "walk") {
-          if (you.position.z > 3.1) {
-            you.position.z -= dt * 1.95;
-            you.position.x = THREE.MathUtils.lerp(you.position.x, -0.7, dt * 0.45);
-            walkProgress += dt * 8.5;
-
-            // Natural walking limb swing
-            const swing = Math.sin(walkProgress) * 0.55;
-            you.userData.leftLeg.rotation.x = swing;
-            you.userData.rightLeg.rotation.x = -swing;
-            you.userData.leftArm.rotation.x = -swing * 0.7;
-            you.userData.rightArm.rotation.x = swing * 0.7;
-            you.position.y = Math.abs(Math.sin(walkProgress)) * 0.06;
-
-            // Camera tracks walking character smoothly
-            targetCamPos.set(2.8, 3.2, you.position.z + 4.8);
-            targetLookAt.set(-0.9, 1.6, 0.2);
-          } else {
-            // Arrived & Saw Aradhya!
-            phase = "gaze";
-            you.userData.leftLeg.rotation.x = 0;
-            you.userData.rightLeg.rotation.x = 0;
-            you.userData.leftArm.rotation.x = 0;
-            you.userData.rightArm.rotation.x = 0;
-            you.position.y = 0;
-
-            targetCamPos.set(-0.6, 2.5, 4.6);
-            targetLookAt.set(-1.1, 1.8, -0.1);
-            showCaption("This is the time in May I saw a face...<br>and couldn't forget.");
-          }
-        } else if (phase === "gaze") {
-          // Gentle cinematic orbit around Aradhya
-          targetCamPos.x = -1.1 + Math.sin(elapsed * 0.35) * 1.4;
-        } else if (phase === "follow") {
-          // Subtle nervous breathing motion on home character
-          homeMe.rotation.z = Math.sin(elapsed * 18) * 0.012;
-        }
-
-        camera.position.lerp(targetCamPos, dt * 2.2);
-        currentLookAt.lerp(targetLookAt, dt * 2.5);
-        camera.lookAt(currentLookAt);
-
+        const t = clock.getElapsedTime();
+        aura.scale.setScalar(1 + Math.sin(t * 3) * 0.08);
+        controls.update();
         renderer.render(scene, camera);
       }
-
       animate3D();
     }
 
     document.getElementById("skipStoryBtn").onclick = finishStory;
+    document.getElementById("replayStoryBtn").onclick = start3DStorySimulation;
 
     // --- 4. AUDIO ENGINE ---
     const bgAudio = document.getElementById("bgAudio");
@@ -1253,7 +1370,7 @@
       sCtx.drawImage(img, 0, 0, cols, rows);
       const data = sCtx.getImageData(0, 0, cols, rows).data;
 
-      cCtx.fillStyle = "#080406";
+      cCtx.fillStyle = "#08050a";
       cCtx.fillRect(0, 0, SIZE, SIZE);
       cCtx.textAlign = "center";
       cCtx.textBaseline = "middle";
@@ -1299,7 +1416,7 @@
         const t = maxDepth === 0 ? 0 : currentDepth - idx;
         const curr = layers[idx], next = layers[idx + 1];
 
-        ctx.fillStyle = "#080406";
+        ctx.fillStyle = "#08050a";
         ctx.fillRect(0, 0, W, H);
 
         if (!next) {
@@ -1330,7 +1447,7 @@
       requestAnimationFrame(renderLoop);
     }
 
-    // Enter -> Starts Music + Launches 3D Story Simulation
+    // Enter -> Starts Music + Launches 3D Story
     enterBtn.onclick = () => {
       introScreen.classList.add("hide");
       if (songs.length > 0) {
