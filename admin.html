@@ -103,6 +103,14 @@
       font-size: 12px;
       font-weight: 600;
     }
+    .char-preview {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fb7185;
+      background: #0a0608;
+    }
     .card {
       background: #130b0e;
       border: 1px solid #331f26;
@@ -172,16 +180,44 @@
 <body>
 
   <div class="topbar">
-    <h1>SUKOON • Admin Studio</h1>
+    <h1>SUKOON • Story & Zoom Admin</h1>
     <button class="btn-save" id="saveBtn">Save & Publish Live</button>
   </div>
 
   <div id="status"></div>
 
-  <!-- 1. FACE ID LOCK -->
+  <!-- 1. STORY SIMULATION CHARACTER PHOTOS -->
   <div class="section">
     <div class="section-head">
-      <h2>🔒 Face ID Lock (Solo + Collage Supported)</h2>
+      <h2>🎬 Story Simulation Characters (School Ground & Follow Scene)</h2>
+    </div>
+    <p class="tip">Yahan Aradhya aur apni clear photo upload karo — simulation me dono characters par yahi original pics dikhengi.</p>
+    <div class="grid-2">
+      <div class="face-box">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <img id="aradhyaCharPrev" class="char-preview" alt="Aradhya" />
+          <div class="field" style="flex:1;">
+            <label>Aradhya Character Photo</label>
+            <input type="file" id="aradhyaCharInput" accept="image/*" />
+          </div>
+        </div>
+      </div>
+      <div class="face-box">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <img id="myCharPrev" class="char-preview" style="border-color:#fcd34d;" alt="Me" />
+          <div class="field" style="flex:1;">
+            <label>My Character Photo</label>
+            <input type="file" id="myCharInput" accept="image/*" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. FACE ID LOCK -->
+  <div class="section">
+    <div class="section-head">
+      <h2>🔒 Face ID Lock (High-Accuracy AI • Solo + Collage)</h2>
       <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px;">
         <label style="display:flex; align-items:center; gap:6px; color:#fdf2f4;">
           <input type="checkbox" id="faceLockToggle" /> Enable Face Lock
@@ -195,12 +231,12 @@
     <div class="grid-2">
       <div class="face-box">
         <div class="face-head">
-          <strong style="color:#fda4af;">Profile 1 (Her Face)</strong>
+          <strong style="color:#fda4af;">Profile 1 (Aradhya)</strong>
           <span class="badge-count" id="herCount">0 samples</span>
         </div>
         <div class="field">
           <label>Profile Name</label>
-          <input type="text" id="herName" value="Her" />
+          <input type="text" id="herName" value="Aradhya" />
         </div>
         <div class="field">
           <label>Upload Photos (1 ya multiple select karo)</label>
@@ -244,7 +280,7 @@
     </div>
   </div>
 
-  <!-- 2. CAMERA SCAN RECORDINGS -->
+  <!-- 3. CAMERA SCAN RECORDINGS -->
   <div class="section">
     <div class="section-head">
       <h2>🎥 Camera Scan Recordings</h2>
@@ -256,7 +292,7 @@
     <div id="recList" class="rec-grid"><p class="tip">Loading...</p></div>
   </div>
 
-  <!-- 3. SONGS -->
+  <!-- 4. SONGS -->
   <div class="section">
     <div class="section-head">
       <h2>🎵 Playlist Songs</h2>
@@ -265,7 +301,7 @@
     <div id="songsList" style="display:flex; flex-direction:column; gap:10px;"></div>
   </div>
 
-  <!-- 4. ZOOM LAYERS -->
+  <!-- 5. ZOOM LAYERS -->
   <div class="section">
     <div class="section-head">
       <h2>🖼️ Zoom Layers & Top Notes</h2>
@@ -282,12 +318,13 @@
 
     let layers = [];
     let songs = [];
+    let storyChars = { herPic: "", myPic: "" };
     let faceLock = {
       enabled: false,
       recordScan: true,
       pin: "2027",
       threshold: 0.56,
-      herName: "Her",
+      herName: "Aradhya",
       herDescriptors: [],
       myName: "Admin Test",
       myDescriptors: []
@@ -305,7 +342,6 @@
       statusBox.style.display = "block";
     }
 
-    // Fast, mobile-safe image loader using ObjectURL
     function fileToCanvas(file, maxDim, squareCrop = false) {
       return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
@@ -314,10 +350,8 @@
           URL.revokeObjectURL(url);
           const c = document.createElement("canvas");
           const ctx = c.getContext("2d");
-
           if (squareCrop) {
-            c.width = maxDim;
-            c.height = maxDim;
+            c.width = maxDim; c.height = maxDim;
             const side = Math.min(img.width, img.height);
             ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, maxDim, maxDim);
           } else {
@@ -328,23 +362,41 @@
           }
           resolve(c);
         };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          reject(new Error("Image read nahi ho paayi (JPG/PNG try karo)"));
-        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Image read failed")); };
         img.src = url;
       });
     }
 
-    // --- FACE LOCK LOGIC ---
+    // --- STORY CHARACTER UPLOADS ---
+    function updateCharUI() {
+      if (storyChars.herPic) document.getElementById("aradhyaCharPrev").src = storyChars.herPic;
+      if (storyChars.myPic) document.getElementById("myCharPrev").src = storyChars.myPic;
+    }
+
+    document.getElementById("aradhyaCharInput").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const c = await fileToCanvas(f, 320, true);
+      storyChars.herPic = c.toDataURL("image/jpeg", 0.82);
+      updateCharUI();
+      showStatus("Aradhya character photo ready! Save & Publish daba do.", "info");
+    };
+
+    document.getElementById("myCharInput").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const c = await fileToCanvas(f, 320, true);
+      storyChars.myPic = c.toDataURL("image/jpeg", 0.82);
+      updateCharUI();
+      showStatus("My character photo ready! Save & Publish daba do.", "info");
+    };
+
+    // --- FACE LOCK ---
     async function ensureFaceModels(statusEl) {
       if (modelsLoaded) return;
-      if (typeof faceapi === "undefined") {
-        throw new Error("Face AI library load nahi hui. Internet check karke page refresh karo.");
-      }
-      statusEl.textContent = "Loading AI Face Models (3-5 sec)...";
+      statusEl.textContent = "Loading High-Accuracy Face AI (5-8 sec)...";
       await Promise.all([
-        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
         faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
         faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
       ]);
@@ -356,7 +408,7 @@
       document.getElementById("recordScanToggle").checked = faceLock.recordScan !== false;
       document.getElementById("faceLockPin").value = faceLock.pin || "2027";
       document.getElementById("faceThreshold").value = faceLock.threshold || 0.56;
-      document.getElementById("herName").value = faceLock.herName || "Her";
+      document.getElementById("herName").value = faceLock.herName || "Aradhya";
       document.getElementById("myName").value = faceLock.myName || "Admin Test";
       document.getElementById("herCount").textContent = `${faceLock.herDescriptors.length} samples`;
       document.getElementById("myCount").textContent = `${faceLock.myDescriptors.length} samples`;
@@ -366,61 +418,49 @@
       if (!files || files.length === 0) return;
       try {
         await ensureFaceModels(statusEl);
-        let added = 0;
-        let failed = 0;
-        const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.3 });
+        let added = 0, failed = 0;
+        const opts = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35 });
 
         for (let i = 0; i < files.length; i++) {
           statusEl.textContent = `Scanning photo ${i + 1} / ${files.length}...`;
-          const resizedCanvas = await fileToCanvas(files[i], 640, false);
+          const resizedCanvas = await fileToCanvas(files[i], 900, false);
           const dets = await faceapi.detectAllFaces(resizedCanvas, opts)
             .withFaceLandmarks()
             .withFaceDescriptors();
 
           if (dets.length > 0) {
-            dets.forEach((d) => {
-              faceLock[targetKey].push(Array.from(d.descriptor));
-              added++;
-            });
-          } else {
-            failed++;
-          }
+            dets.forEach((d) => { faceLock[targetKey].push(Array.from(d.descriptor)); added++; });
+          } else failed++;
         }
 
         if (added > 0) faceLock.enabled = true;
         updateFaceUI();
         statusEl.textContent = added > 0
-          ? `✅ +${added} face sample(s) added! Ab upar 'Save & Publish Live' dabao.`
-          : `❌ Face detect nahi hua (${failed} failed). Clear front photo try karo.`;
+          ? `✅ +${added} sample(s) added! Save & Publish dabao.`
+          : `❌ Face detect nahi hua (${failed} failed).`;
       } catch (err) {
         statusEl.textContent = "Error: " + err.message;
       }
     }
 
     document.getElementById("herFiles").onchange = (e) => {
-      processFaceFiles(e.target.files, "herDescriptors", document.getElementById("herStatus"));
+      const files = Array.from(e.target.files);
       e.target.value = "";
+      processFaceFiles(files, "herDescriptors", document.getElementById("herStatus"));
     };
     document.getElementById("myFiles").onchange = (e) => {
-      processFaceFiles(e.target.files, "myDescriptors", document.getElementById("myStatus"));
+      const files = Array.from(e.target.files);
       e.target.value = "";
-    };
-    document.getElementById("clearHerBtn").onclick = () => {
-      faceLock.herDescriptors = [];
-      updateFaceUI();
-      document.getElementById("herStatus").textContent = "Cleared.";
-    };
-    document.getElementById("clearMyBtn").onclick = () => {
-      faceLock.myDescriptors = [];
-      updateFaceUI();
-      document.getElementById("myStatus").textContent = "Cleared.";
+      processFaceFiles(files, "myDescriptors", document.getElementById("myStatus"));
     };
 
+    document.getElementById("clearHerBtn").onclick = () => { faceLock.herDescriptors = []; updateFaceUI(); };
+    document.getElementById("clearMyBtn").onclick = () => { faceLock.myDescriptors = []; updateFaceUI(); };
     document.getElementById("faceLockToggle").onchange = (e) => faceLock.enabled = e.target.checked;
     document.getElementById("recordScanToggle").onchange = (e) => faceLock.recordScan = e.target.checked;
     document.getElementById("faceLockPin").oninput = (e) => faceLock.pin = e.target.value.trim();
     document.getElementById("faceThreshold").oninput = (e) => faceLock.threshold = parseFloat(e.target.value) || 0.56;
-    document.getElementById("herName").oninput = (e) => faceLock.herName = e.target.value.trim() || "Her";
+    document.getElementById("herName").oninput = (e) => faceLock.herName = e.target.value.trim() || "Aradhya";
     document.getElementById("myName").oninput = (e) => faceLock.myName = e.target.value.trim() || "Admin Test";
 
     // --- RECORDINGS ---
@@ -428,10 +468,9 @@
       recList.innerHTML = `<p class="tip">Loading recordings...</p>`;
       try {
         const res = await fetch(REC_URL);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (!data || Object.keys(data).length === 0) {
-          recList.innerHTML = `<p class="tip">Abhi koi scan recording nahi aayi hai.</p>`;
+          recList.innerHTML = `<p class="tip">Abhi koi scan recording nahi hai.</p>`;
           return;
         }
         recList.innerHTML = "";
@@ -441,10 +480,7 @@
           const ext = (rec.video || "").includes("video/mp4") ? "mp4" : "webm";
           card.innerHTML = `
             <video controls playsinline src="${rec.video || ""}"></video>
-            <div class="rec-meta">
-              <strong>${rec.matchedBy || "Face Scan"}</strong>
-              <span>${rec.time || ""}</span>
-            </div>
+            <div class="rec-meta"><strong>${rec.matchedBy || "Face Scan"}</strong><span>${rec.time || ""}</span></div>
             <div class="rec-actions">
               <a href="${rec.video || "#"}" download="scan-${id}.${ext}">Download</a>
               <button class="btn-del">Delete</button>
@@ -457,13 +493,12 @@
           recList.appendChild(card);
         });
       } catch (err) {
-        recList.innerHTML = `<p class="tip">Recordings load error: ${err.message}</p>`;
+        recList.innerHTML = `<p class="tip">Error: ${err.message}</p>`;
       }
     }
-
     document.getElementById("refreshRecBtn").onclick = loadRecordings;
     document.getElementById("clearRecBtn").onclick = async () => {
-      if (!confirm("Saari recordings delete karni hain?")) return;
+      if (!confirm("Delete all recordings?")) return;
       await fetch(REC_URL, { method: "DELETE" });
       loadRecordings();
     };
@@ -474,29 +509,20 @@
       const w = canvas.width, h = canvas.height;
       ctx.fillStyle = "#0a0608";
       ctx.fillRect(0, 0, w, h);
-
       const drawCrosshair = () => {
         if (isLast) return;
         const x = layer.tx * w, y = layer.ty * h;
-        ctx.strokeStyle = "#fb7185";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(x - 14, y); ctx.lineTo(x + 14, y);
-        ctx.moveTo(x, y - 14); ctx.lineTo(x, y + 14);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - 14, y); ctx.lineTo(x + 14, y); ctx.moveTo(x, y - 14); ctx.lineTo(x, y + 14); ctx.stroke();
       };
-
       if (layer.image) {
         const img = new Image();
         img.onload = () => { ctx.drawImage(img, 0, 0, w, h); drawCrosshair(); };
         img.src = layer.image;
       } else {
-        ctx.fillStyle = "#6e5259";
-        ctx.font = "13px system-ui";
-        ctx.textAlign = "center";
-        ctx.fillText("Upload Photo", w / 2, h / 2);
-        drawCrosshair();
+        ctx.fillStyle = "#6e5259"; ctx.font = "13px system-ui"; ctx.textAlign = "center";
+        ctx.fillText("Upload Photo", w / 2, h / 2); drawCrosshair();
       }
     }
 
@@ -506,18 +532,9 @@
         const div = document.createElement("div");
         div.className = "song-card";
         div.innerHTML = `
-          <div class="field">
-            <label>Song ${idx + 1} Name</label>
-            <input type="text" class="s-title" value="${s.title || ""}" placeholder="e.g. Ishq Hai" />
-          </div>
-          <div class="field">
-            <label>MP3 URL / File (e.g. song1.mp3)</label>
-            <input type="text" class="s-url" value="${s.url || ""}" placeholder="song1.mp3" />
-          </div>
-          <div class="field">
-            <label>Start Sec</label>
-            <input type="number" class="s-sec" min="0" value="${s.startSec || 0}" />
-          </div>
+          <div class="field"><label>Song ${idx + 1} Name</label><input type="text" class="s-title" value="${s.title || ""}" /></div>
+          <div class="field"><label>MP3 URL / File</label><input type="text" class="s-url" value="${s.url || ""}" placeholder="song1.mp3" /></div>
+          <div class="field"><label>Start Sec</label><input type="number" class="s-sec" min="0" value="${s.startSec || 0}" /></div>
           <button class="btn-del">Remove</button>
         `;
         div.querySelector(".s-title").oninput = (e) => s.title = e.target.value;
@@ -537,9 +554,7 @@
         card.innerHTML = `
           <div class="preview-box">
             <canvas width="200" height="200"></canvas>
-            <div class="tip" style="text-align:center;">
-              ${isLast ? "Final layer" : "Photo par click karke eye/zoom point set karo"}
-            </div>
+            <div class="tip" style="text-align:center;">${isLast ? "Final layer" : "Click to set eye/zoom point"}</div>
           </div>
           <div class="fields">
             <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -550,10 +565,7 @@
                 <button class="btn-del" data-act="del">Delete</button>
               </div>
             </div>
-            <div class="field">
-              <label>Top Pop-up Note</label>
-              <input type="text" class="note-input" value="${layer.note || ""}" placeholder="e.g. Zoom into the eyes ✨" />
-            </div>
+            <div class="field"><label>Top Pop-up Note</label><input type="text" class="note-input" value="${layer.note || ""}" /></div>
             <div class="field-row">
               <div class="field">
                 <label>Style</label>
@@ -562,10 +574,7 @@
                   <option value="image" ${layer.mode === "image" ? "selected" : ""}>Normal Photo / Painting</option>
                 </select>
               </div>
-              <div class="field">
-                <label>Custom Text</label>
-                <input type="text" class="text-input" value="${layer.text || ""}" placeholder="SUKOON" />
-              </div>
+              <div class="field"><label>Custom Text</label><input type="text" class="text-input" value="${layer.text || ""}" /></div>
             </div>
             <div class="field">
               <label>Upload Photo</label>
@@ -574,7 +583,6 @@
             </div>
           </div>
         `;
-
         const cvs = card.querySelector("canvas");
         const imgStatus = card.querySelector(".img-status");
         drawPreview(cvs, layer, isLast);
@@ -586,25 +594,18 @@
           layer.ty = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
           drawPreview(cvs, layer, isLast);
         };
-
         card.querySelector(".img-input").onchange = async (e) => {
           const file = e.target.files[0];
           if (!file) return;
-          try {
-            imgStatus.textContent = "Compressing...";
-            const c = await fileToCanvas(file, 560, true);
-            layer.image = c.toDataURL("image/jpeg", 0.72);
-            drawPreview(cvs, layer, isLast);
-            imgStatus.textContent = "✅ Ready! Save & Publish dabao.";
-          } catch (err) {
-            imgStatus.textContent = "❌ " + err.message;
-          }
+          imgStatus.textContent = "Compressing...";
+          const c = await fileToCanvas(file, 800, true);
+          layer.image = c.toDataURL("image/jpeg", 0.78);
+          drawPreview(cvs, layer, isLast);
+          imgStatus.textContent = "✅ Ready!";
         };
-
         card.querySelector(".note-input").oninput = (e) => layer.note = e.target.value;
         card.querySelector(".mode-input").onchange = (e) => layer.mode = e.target.value;
         card.querySelector(".text-input").oninput = (e) => layer.text = e.target.value;
-
         card.querySelectorAll("button[data-act]").forEach((btn) => {
           btn.onclick = () => {
             const act = btn.dataset.act;
@@ -618,74 +619,53 @@
       });
     }
 
-    document.getElementById("addSongBtn").onclick = () => {
-      songs.push({ title: `Song ${songs.length + 1}`, url: "", startSec: 0 });
-      renderSongs();
-    };
-
-    document.getElementById("addLayerBtn").onclick = () => {
-      layers.push({ image: "", mode: "text", text: "SUKOON ", note: "Zoom in slowly ✨", tx: 0.5, ty: 0.45 });
-      renderLayers();
-    };
+    document.getElementById("addSongBtn").onclick = () => { songs.push({ title: `Song ${songs.length + 1}`, url: "", startSec: 0 }); renderSongs(); };
+    document.getElementById("addLayerBtn").onclick = () => { layers.push({ image: "", mode: "text", text: "ARADHYA ", note: "Zoom in slowly ✨", tx: 0.5, ty: 0.45 }); renderLayers(); };
 
     document.getElementById("saveBtn").onclick = async () => {
       const validLayers = layers.filter((l) => l.image);
       const validSongs = songs.filter((s) => s.url && s.url.trim());
-      if (validLayers.length === 0) {
-        showStatus("Kam se kam 1 photo layer upload karo!", "err");
-        return;
-      }
-      showStatus("Firebase par upload ho raha hai...", "info");
+      if (validLayers.length === 0) { showStatus("Kam se kam 1 zoom photo layer upload karo!", "err"); return; }
+      showStatus("Firebase par publish ho raha hai...", "info");
       try {
         const res = await fetch(DATA_URL, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ layers: validLayers, songs: validSongs, faceLock })
+          body: JSON.stringify({ layers: validLayers, songs: validSongs, faceLock, storyChars })
         });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status} — Firebase Rules me .write: true nahi hai!`);
-        }
-        layers = validLayers;
-        songs = validSongs;
-        renderLayers();
-        renderSongs();
-        showStatus(`✅ Published! ${validLayers.length} layers, ${validSongs.length} songs & ${faceLock.herDescriptors.length + faceLock.myDescriptors.length} face samples live hain.`, "ok");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        layers = validLayers; songs = validSongs;
+        renderLayers(); renderSongs();
+        showStatus(`✅ Published! Story characters, ${validLayers.length} zoom layers & ${faceLock.herDescriptors.length + faceLock.myDescriptors.length} face samples live hain.`, "ok");
       } catch (err) {
         showStatus("❌ Save Failed: " + err.message, "err");
       }
     };
 
     async function loadData() {
-      showStatus("Firebase se data load ho raha hai...", "info");
       try {
         const res = await fetch(DATA_URL);
-        if (!res.ok) throw new Error(`HTTP ${res.status} — Firebase Rules check karo`);
         const data = await res.json();
         if (data) {
           layers = Array.isArray(data.layers) ? data.layers : [];
           songs = Array.isArray(data.songs) ? data.songs : [];
+          if (data.storyChars) storyChars = { ...storyChars, ...data.storyChars };
           if (data.faceLock) {
             faceLock = {
-              ...faceLock,
-              ...data.faceLock,
+              ...faceLock, ...data.faceLock,
               herDescriptors: Array.isArray(data.faceLock.herDescriptors) ? data.faceLock.herDescriptors : [],
               myDescriptors: Array.isArray(data.faceLock.myDescriptors) ? data.faceLock.myDescriptors : []
             };
           }
-          showStatus("Connected to Firebase! Edit karke Save & Publish kar sakte ho.", "ok");
+          showStatus("Connected to Firebase!", "ok");
         } else {
-          layers = [{ image: "", mode: "text", text: "SUKOON ", note: "Zoom into the eyes ✨", tx: 0.5, ty: 0.45 }];
+          layers = [{ image: "", mode: "text", text: "ARADHYA ", note: "Zoom into the eyes ✨", tx: 0.5, ty: 0.45 }];
           songs = [{ title: "Song 1", url: "", startSec: 0 }];
-          showStatus("Firebase connected! Nayi photos upload karke Save karo.", "ok");
         }
       } catch (err) {
-        layers = [{ image: "", mode: "text", text: "SUKOON ", note: "Zoom into the eyes ✨", tx: 0.5, ty: 0.45 }];
-        songs = [{ title: "Song 1", url: "", startSec: 0 }];
-        showStatus("❌ Firebase Error: " + err.message, "err");
+        showStatus("Load error: " + err.message, "err");
       }
-      updateFaceUI();
-      renderLayers();
-      renderSongs();
+      updateCharUI(); updateFaceUI(); renderLayers(); renderSongs();
     }
 
     loadData();
